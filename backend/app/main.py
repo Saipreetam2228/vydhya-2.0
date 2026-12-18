@@ -1,4 +1,6 @@
-from fastapi import FastAPI
+import os
+from fastapi import FastAPI, HTTPException
+from sqlalchemy import text
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.database import Base, engine
 from app.routes import auth, patients, doctors, appointments, dashboard, settings
@@ -13,11 +15,18 @@ app = FastAPI(
     version="2.0.0",
 )
 
-# CORS middleware — allows the React frontend to call this API
-# In production, replace * with your actual Vercel domain
+# CORS middleware - only these websites may call the API.
+# Set ALLOWED_ORIGINS on the server, e.g. "https://vydhya.netlify.app"
+# (several values can be separated by commas).
+ALLOWED_ORIGINS = [
+    o.strip()
+    for o in os.getenv("ALLOWED_ORIGINS", "http://localhost:5173").split(",")
+    if o.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "*"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -39,3 +48,14 @@ def root():
         "docs": "/docs",
         "version": "2.0.0",
     }
+
+
+@app.get("/health")
+def health():
+    """Checks the database too - ideal for a free uptime pinger."""
+    try:
+        with engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
+    except Exception:
+        raise HTTPException(status_code=503, detail="Database unreachable")
+    return {"status": "ok"}

@@ -7,6 +7,7 @@ import Modal from "../components/common/Modal";
 import PatientForm from "../components/forms/PatientForm";
 import { patientService } from "../services/patientService";
 import toast from "react-hot-toast";
+import { useAuth } from "../hooks/useAuth";
 
 const ITEMS_PER_PAGE = 5;
 
@@ -47,6 +48,7 @@ function fromApiResponse(patient) {
 }
 
 export default function Patients() {
+  const { isAdmin } = useAuth();
   const [patients, setPatients] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -226,6 +228,8 @@ export default function Patients() {
           >
             <Eye size={13} />
           </button>
+          {isAdmin && (
+            <>
           <button
             onClick={() => handleEditOpen(row)}
             className="w-7 h-7 rounded-lg flex items-center justify-center text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-[#0F4C81] transition-colors"
@@ -238,6 +242,8 @@ export default function Patients() {
           >
             <Trash2 size={13} />
           </button>
+            </>
+          )}
         </div>
       ),
     },
@@ -253,6 +259,7 @@ export default function Patients() {
             : `${filtered.length} patient${filtered.length !== 1 ? "s" : ""} found`
         }
         action={
+          isAdmin && (
           <button
             onClick={() => {
               setEditingPatient(null);
@@ -263,6 +270,7 @@ export default function Patients() {
             <Plus size={15} />
             Add Patient
           </button>
+          )
         }
       />
 

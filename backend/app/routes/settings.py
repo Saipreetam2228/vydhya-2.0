@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
 from app.core.database import get_db
-from app.core.security import hash_password, verify_password
+from app.core.security import require_admin
 from app.models.admin import AdminUser
 
 router = APIRouter(prefix="/settings", tags=["Settings"])
@@ -13,19 +13,33 @@ class ProfileUpdate(BaseModel):
     email: str
 
 
-@router.get("/profile")
-def get_profile(db: Session = Depends(get_db)):
-    admin = db.query(AdminUser).first()
+def _current_admin(db: Session, current: dict) -> AdminUser:
+    admin = db.query(AdminUser).filter(
+        AdminUser.id == int(current["sub"])
+    ).first()
     if not admin:
         raise HTTPException(status_code=404, detail="Admin not found")
+    return admin
+
+
+@router.get("/profile")
+def get_profile(db: Session = Depends(get_db), current=Depends(require_admin)):
+    admin = _current_admin(db, current)
     return {"id": admin.id, "name": admin.name, "email": admin.email}
 
 
 @router.put("/profile")
-def update_profile(data: ProfileUpdate, db: Session = Depends(get_db)):
-    admin = db.query(AdminUser).first()
-    if not admin:
-        raise HTTPException(status_code=404, detail="Admin not found")
+def update_profile(
+    data: ProfileUpdate,
+    db: Session = Depends(get_db),
+    current=Depends(require_admin),
+):
+    admin = _current_admin(db, current)
+    taken = db.query(AdminUser).filter(
+        AdminUser.email == data.email, AdminUser.id != admin.id
+    ).first()
+    if taken:
+        raise HTTPException(status_code=400, detail="That email is already in use")
     admin.name = data.name
     admin.email = data.email
     db.commit()

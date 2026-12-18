@@ -6,7 +6,6 @@ import {
   Trash2,
   Calendar,
   Clock,
-  ChevronDown,
 } from "lucide-react";
 import PageHeader from "../components/common/PageHeader";
 import DataTable from "../components/common/DataTable";
@@ -16,6 +15,7 @@ import { appointmentService } from "../services/appointmentService";
 import { patientService } from "../services/patientService";
 import { doctorService } from "../services/doctorService";
 import toast from "react-hot-toast";
+import { useAuth } from "../hooks/useAuth";
 
 const ITEMS_PER_PAGE = 5;
 const STATUS_FILTERS = ["All", "Scheduled", "Completed", "Cancelled"];
@@ -270,6 +270,7 @@ function AppointmentForm({ initial, onSubmit, onCancel, patients, doctors }) {
 }
 
 export default function Appointments() {
+  const { isAdmin } = useAuth();
   const [appointments, setAppointments] = useState([]);
   const [patients, setPatients] = useState([]);
   const [doctors, setDoctors] = useState([]);
@@ -281,7 +282,6 @@ export default function Appointments() {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [selectedApt, setSelectedApt] = useState(null);
   const [editingApt, setEditingApt] = useState(null);
-  const [statusDropdownId, setStatusDropdownId] = useState(null);
 
   useEffect(() => {
     loadAll();
@@ -411,18 +411,6 @@ export default function Appointments() {
     }
   };
 
-  const handleStatusChange = async (apt, newStatus) => {
-    setStatusDropdownId(null);
-    if (apt.status === newStatus) return;
-    try {
-      await appointmentService.update(apt.id, { status: newStatus });
-      toast.success(`Status updated to ${newStatus}`);
-      loadAll();
-    } catch (err) {
-      toast.error("Failed to update status");
-    }
-  };
-
   const handleFormModalClose = () => {
     setShowFormModal(false);
     setEditingApt(null);
@@ -499,58 +487,7 @@ export default function Appointments() {
     {
       key: "status",
       label: "Status",
-      render: (row) => {
-        const isOpen = statusDropdownId === row.id;
-        const statusColors = {
-          Scheduled:
-            "border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300",
-          Completed:
-            "border-green-500 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300",
-          Cancelled:
-            "border-red-400 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-300",
-        };
-        return (
-          <div className="relative inline-block">
-            <button
-              onClick={() => setStatusDropdownId(isOpen ? null : row.id)}
-              className={`flex items-center gap-1 px-2 py-1 rounded border text-xs font-medium transition-colors ${statusColors[row.status] || ""}`}
-            >
-              <span
-                className={
-                  "w-1.5 h-1.5 rounded-full flex-shrink-0 " +
-                  (row.status === "Scheduled"
-                    ? "bg-blue-500"
-                    : row.status === "Completed"
-                      ? "bg-green-500"
-                      : "bg-red-400")
-                }
-              />
-              {row.status}
-              <ChevronDown
-                size={12}
-                className={`transition-transform ${isOpen ? "rotate-180" : ""}`}
-              />
-            </button>
-            {isOpen && (
-              <div className="absolute top-full mt-1 left-0 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-10 min-w-[120px]">
-                {["Scheduled", "Completed", "Cancelled"].map((status) => (
-                  <button
-                    key={status}
-                    onClick={() => handleStatusChange(row, status)}
-                    className={`block w-full text-left px-3 py-2 text-xs hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors ${
-                      row.status === status
-                        ? "bg-gray-50 dark:bg-gray-700 font-semibold"
-                        : ""
-                    }`}
-                  >
-                    {status}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        );
-      },
+      render: (row) => <Badge status={row.status} />,
     },
     {
       key: "actions",
@@ -558,6 +495,8 @@ export default function Appointments() {
       width: "80px",
       render: (row) => (
         <div className="flex items-center gap-1">
+          {isAdmin && (
+            <>
           <button
             onClick={() => handleEditOpen(row)}
             className="w-7 h-7 rounded-lg flex items-center justify-center text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-[#0F4C81] transition-colors"
@@ -570,6 +509,8 @@ export default function Appointments() {
           >
             <Trash2 size={13} />
           </button>
+            </>
+          )}
         </div>
       ),
     },
@@ -581,6 +522,7 @@ export default function Appointments() {
         title="Appointments"
         subtitle={`${filtered.length} appointment${filtered.length !== 1 ? "s" : ""} found`}
         action={
+          isAdmin && (
           <button
             onClick={() => {
               setEditingApt(null);
@@ -591,6 +533,7 @@ export default function Appointments() {
             <Plus size={15} />
             New Appointment
           </button>
+          )
         }
       />
 

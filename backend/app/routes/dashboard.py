@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import func
 from datetime import date
 from app.core.database import get_db
+from app.core.security import get_current_user
 from app.models.patient import Patient
 from app.models.doctor import Doctor
 from app.models.appointment import Appointment
@@ -11,7 +12,9 @@ router = APIRouter(prefix="/dashboard", tags=["Dashboard"])
 
 
 @router.get("/stats")
-def get_dashboard_stats(db: Session = Depends(get_db)):
+def get_dashboard_stats(
+    db: Session = Depends(get_db), _=Depends(get_current_user)
+):
     """
     Returns all numbers needed for the dashboard stat cards
     in a single API call.
@@ -45,7 +48,7 @@ def get_dashboard_stats(db: Session = Depends(get_db)):
 
 @router.get("/recent-appointments")
 def get_recent_appointments(
-    limit: int = 5, db: Session = Depends(get_db)
+    limit: int = 5, db: Session = Depends(get_db), _=Depends(get_current_user)
 ):
     """Returns the most recent appointments for the dashboard table."""
     appointments = (
@@ -58,7 +61,9 @@ def get_recent_appointments(
 
 
 @router.get("/weekly-admissions")
-def get_weekly_admissions(db: Session = Depends(get_db)):
+def get_weekly_admissions(
+    db: Session = Depends(get_db), _=Depends(get_current_user)
+):
     """
     Returns patient registration counts for the last 7 days
     for the bar chart on the dashboard.

@@ -1,4 +1,5 @@
 import axios from "axios";
+import toast from "react-hot-toast";
 
 // Base URL comes from the .env file
 const api = axios.create({
@@ -26,6 +27,9 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    if (error.response?.status === 403) {
+      toast.error("View-only account: only the admin can make changes.");
+    }
     if (error.response?.status === 401) {
       localStorage.removeItem("vydhya_token");
       localStorage.removeItem("vydhya_user");

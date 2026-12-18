@@ -1,22 +1,27 @@
 from datetime import datetime, timedelta
 from typing import Optional
 from jose import JWTError, jwt
-from passlib.context import CryptContext
+import bcrypt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from app.core.config import settings
 
-# Password hashing context for hashing and verifying passwords
-pwd_context = CryptContext(schemes=["bcrypt", "pbkdf2_sha256"], deprecated="auto")
 
 # Bearer token extractor
 bearer_scheme = HTTPBearer()
 
+def _to_bytes(password: str) -> bytes:
+    # bcrypt only reads the first 72 bytes of a password
+    return password.encode("utf-8")[:72]
+
 def hash_password(password: str) -> str:
-    return pwd_context.hash(password)
+    return bcrypt.hashpw(_to_bytes(password), bcrypt.gensalt()).decode("utf-8")
 
 def verify_password(plain: str, hashed: str) -> bool:
-    return pwd_context.verify(plain, hashed)
+    try:
+        return bcrypt.checkpw(_to_bytes(plain), hashed.encode("utf-8"))
+    except ValueError:
+        return False
 
 def create_access_token(
     data: dict,
@@ -57,3 +62,16 @@ def get_current_user(
     Extracts and validates the JWT token from the Authorization header.
     """
     return decode_token(credentials.credentials)
+
+
+def require_admin(user: dict = Depends(get_current_user)):
+    """
+    Use on every route that changes data. Guests (role = "guest") are
+    refused with 403; only tokens issued to a real admin get through.
+    """
+    if user.get("role") != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This account is view-only. Admin access is required.",
+        )
+    return user

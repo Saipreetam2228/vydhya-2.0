@@ -18,8 +18,8 @@ VYDHYA 2.0 is a rebuild of an original Class XII Computer Science project.
 The original was a Python/Tkinter desktop application. This version is a
 deployable, full-stack web application built with a modern tech stack.
 
-**Live Demo:** [vydhya.vercel.app](#) 
-**Backend API:** [vydhya-api.onrender.com](#) 
+**Live Demo:** [vydhya.vercel.app](#)
+**Backend API:** [vydhya-api.onrender.com](#)
 
 ---
 
@@ -58,7 +58,7 @@ deployable, full-stack web application built with a modern tech stack.
 
 ```bash
 cd frontend
-npm install
+npm install #(if not done)
 npm run dev
 ```
 
@@ -70,6 +70,12 @@ python -m venv venv
 source venv\Scripts\activate
 pip install -r requirements.txt
 uvicorn app.main:app --reload
+# run this -> below
+cd backend
+venv\Scripts\activate
+python -m uvicorn app.main:app --reload
+
+
 ```
 
 ### Database
@@ -102,9 +108,9 @@ Follow these steps to get both the backend and frontend servers running locally.
 
 ### Prerequisites
 
-* Node.js 20+ and npm
-* Python 3.11+
-* MySQL 8.0+
+- Node.js 20+ and npm
+- Python 3.11+
+- MySQL 8.0+
 
 ### 1. Backend Setup (FastAPI)
 
@@ -125,10 +131,13 @@ python -m pip install fastapi uvicorn sqlalchemy pymysql python-dotenv passlib[b
 
 # Start the development server
 python -m uvicorn app.main:app --reload
- ```
+```
+
 ### 2. Frontend Setup (React + Vite)
+
 Open a new terminal window or tab and run the following commands to install packages and launch the frontend client:
-``` 
+
+```
 # Navigate to the frontend directory
 cd frontend
 
@@ -138,3 +147,13 @@ npm install
 # Start the Vite development server
 npm run dev
 ```
+
+<!-- Backend   -> after installing
+source venv/bin/activate
+python3 -m uvicorn app.main:app --reload
+
+ -->
+
+ <!-- Front end
+ npm run dev
+  -->

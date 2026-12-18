@@ -7,6 +7,7 @@ import Modal from "../components/common/Modal";
 import DoctorForm from "../components/forms/DoctorForm";
 import { doctorService } from "../services/doctorService";
 import toast from "react-hot-toast";
+import { useAuth } from "../hooks/useAuth";
 
 const ITEMS_PER_PAGE = 5;
 
@@ -51,6 +52,7 @@ function StatStrip({ label, value, color }) {
 }
 
 export default function Doctors() {
+  const { isAdmin } = useAuth();
   const [doctors, setDoctors] = useState([]);
   // eslint-disable-next-line no-unused-vars
   const [loading, setLoading] = useState(true);
@@ -239,6 +241,8 @@ export default function Doctors() {
           >
             <Eye size={13} />
           </button>
+          {isAdmin && (
+            <>
           <button
             onClick={() => handleEditOpen(row)}
             title="Edit"
@@ -253,6 +257,8 @@ export default function Doctors() {
           >
             <Trash2 size={13} />
           </button>
+            </>
+          )}
         </div>
       ),
     },
@@ -265,6 +271,7 @@ export default function Doctors() {
         title="Doctors"
         subtitle={`${filtered.length} doctor${filtered.length !== 1 ? "s" : ""} found`}
         action={
+          isAdmin && (
           <button
             onClick={() => {
               setEditingDoctor(null);
@@ -275,6 +282,7 @@ export default function Doctors() {
             <Plus size={15} />
             Add Doctor
           </button>
+          )
         }
       />
 

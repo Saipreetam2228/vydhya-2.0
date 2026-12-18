@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from typing import List
 from app.core.database import get_db
-from app.core.security import get_current_user
+from app.core.security import get_current_user, require_admin
 from app.models.appointment import Appointment
 from app.schemas.appointment import (
     AppointmentCreate, AppointmentUpdate, AppointmentResponse
@@ -39,7 +39,7 @@ def get_appointments(
 def create_appointment(
     data: AppointmentCreate,
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    _=Depends(require_admin),
 ):
     appointment = Appointment(
         **data.model_dump(),
@@ -68,7 +68,7 @@ def update_appointment(
     appointment_id: int,
     data: AppointmentUpdate,
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    _=Depends(require_admin),
 ):
     apt = db.query(Appointment).filter(
         Appointment.id == appointment_id
@@ -85,7 +85,7 @@ def update_appointment(
 def delete_appointment(
     appointment_id: int,
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    _=Depends(require_admin),
 ):
     apt = db.query(Appointment).filter(
         Appointment.id == appointment_id

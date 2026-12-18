@@ -21,6 +21,15 @@ class Settings:
 
     @property
     def DATABASE_URL(self) -> str:
+        # If DATABASE_URL is set (e.g. sqlite:///./vydhya.db) it wins over the MySQL settings
+        override = os.getenv("DATABASE_URL")
+        if override:
+            # Supabase gives "postgresql://..." - SQLAlchemy needs the driver name too
+            if override.startswith("postgres://"):
+                override = override.replace("postgres://", "postgresql+psycopg://", 1)
+            elif override.startswith("postgresql://"):
+                override = override.replace("postgresql://", "postgresql+psycopg://", 1)
+            return override
         return (
             f"mysql+pymysql://{self.DB_USER}:{self.DB_PASSWORD}"
             f"@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"

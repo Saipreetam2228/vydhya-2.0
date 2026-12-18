@@ -38,10 +38,7 @@ export default function Login() {
 
     try {
       const data = await authService.login(email, password);
-      login(
-        { name: data.user_name, email: data.user_email },
-        data.access_token,
-      );
+      login(data.user, data.access_token);
       toast.success("Welcome back!");
       navigate("/");
     } catch (err) {
@@ -50,6 +47,21 @@ export default function Login() {
       } else {
         toast.error("Server error. Please try again.");
       }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGuest = async () => {
+    setLoading(true);
+    setErrors({});
+    try {
+      const data = await authService.guest();
+      login(data.user, data.access_token);
+      toast.success("Welcome! You are viewing as a guest (read-only).");
+      navigate("/");
+    } catch {
+      toast.error("Server error. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -178,6 +190,20 @@ export default function Login() {
               {loading ? "Signing in..." : "Sign in to Dashboard"}
             </button>
           </form>
+
+          <div className="flex items-center gap-3 my-4">
+            <div className="flex-1 h-px bg-gray-200 dark:bg-gray-700" />
+            <span className="text-xs text-gray-400">or</span>
+            <div className="flex-1 h-px bg-gray-200 dark:bg-gray-700" />
+          </div>
+          <button
+            type="button"
+            onClick={handleGuest}
+            disabled={loading}
+            className="w-full h-10 rounded-lg border border-gray-200 dark:border-gray-700 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors disabled:opacity-50"
+          >
+            Continue as Guest (view only)
+          </button>
 
           <p className="text-center text-xs text-gray-400 mt-8">
             Hospital Management System · Secure Admin Access

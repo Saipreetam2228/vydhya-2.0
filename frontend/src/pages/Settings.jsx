@@ -12,6 +12,7 @@ import {
 import { useAuth } from "../hooks/useAuth";
 import { ThemeContext } from "../context/ThemeContext";
 import toast from "react-hot-toast";
+import api from "../services/api";
 
 // Reusable section card wrapper
 function SettingsCard({ icon: Icon, title, subtitle, children }) {
@@ -55,7 +56,7 @@ const inputCls = (hasError) =>
   }`;
 
 export default function Settings() {
-  const { user, login, token } = useAuth();
+  const { user, login, token, isAdmin } = useAuth();
   const { isDark, toggleTheme } = useContext(ThemeContext);
 
   // Profile form state
@@ -96,17 +97,25 @@ export default function Settings() {
     return errors;
   };
 
-  const handleProfileSubmit = (e) => {
+  const handleProfileSubmit = async (e) => {
     e.preventDefault();
     const errors = validateProfile();
     if (Object.keys(errors).length > 0) {
       setProfileErrors(errors);
       return;
     }
-    // Update the auth context so the sidebar + topbar reflect the new name
-    login({ name: profile.name, email: profile.email }, token);
-    setProfileSaved(true);
-    toast.success("Profile updated successfully");
+    try {
+      await api.put("/settings/profile", {
+        name: profile.name,
+        email: profile.email,
+      });
+      // Update the auth context so the sidebar + topbar reflect the new name
+      login({ ...user, name: profile.name, email: profile.email }, token);
+      setProfileSaved(true);
+      toast.success("Profile updated successfully");
+    } catch (err) {
+      toast.error(err.response?.data?.detail || "Failed to update profile");
+    }
   };
 
   // ─── Password handlers ───────────────────────────────────────────
@@ -120,10 +129,7 @@ export default function Settings() {
 
   const validatePassword = () => {
     const errors = {};
-    // TODO Phase 11: Replace mock check with real API verification
     if (!passwords.current) errors.current = "Current password is required";
-    else if (passwords.current !== "Admin@123")
-      errors.current = "Current password is incorrect";
     if (!passwords.newPass) errors.newPass = "New password is required";
     else if (passwords.newPass.length < 8)
       errors.newPass = "Password must be at least 8 characters";
@@ -137,15 +143,28 @@ export default function Settings() {
     return errors;
   };
 
-  const handlePasswordSubmit = (e) => {
+  const handlePasswordSubmit = async (e) => {
     e.preventDefault();
     const errors = validatePassword();
     if (Object.keys(errors).length > 0) {
       setPasswordErrors(errors);
       return;
     }
-    setPasswords({ current: "", newPass: "", confirm: "" });
-    toast.success("Password changed successfully");
+    try {
+      await api.post("/auth/change-password", {
+        current_password: passwords.current,
+        new_password: passwords.newPass,
+      });
+      setPasswords({ current: "", newPass: "", confirm: "" });
+      toast.success("Password changed successfully");
+    } catch (err) {
+      const detail = err.response?.data?.detail;
+      if (err.response?.status === 400) {
+        setPasswordErrors({ current: detail || "Current password is incorrect" });
+      } else {
+        toast.error(detail || "Failed to change password");
+      }
+    }
   };
 
   // ─── Password strength indicator ────────────────────────────────
@@ -181,6 +200,8 @@ export default function Settings() {
       </div>
 
       {/* ── Profile Section ─────────────────────────────────────── */}
+      {isAdmin ? (
+      <>
       <SettingsCard
         icon={User}
         title="Profile Information"
@@ -409,6 +430,18 @@ export default function Settings() {
           </div>
         </form>
       </SettingsCard>
+      </>
+      ) : (
+        <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-100 dark:border-gray-800 p-5">
+          <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
+            You are viewing as a guest
+          </h3>
+          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+            Guest accounts are read-only. Profile and password settings are
+            available to the admin only. You can still change the theme below.
+          </p>
+        </div>
+      )}
 
       {/* ── Appearance Section ───────────────────────────────────── */}
       <SettingsCard
