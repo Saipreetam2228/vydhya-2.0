@@ -13,6 +13,7 @@ import { useAuth } from "../hooks/useAuth";
 import { ThemeContext } from "../context/ThemeContext";
 import toast from "react-hot-toast";
 import api from "../services/api";
+import ContactCard from "../components/common/ContactCard";
 
 // Reusable section card wrapper
 function SettingsCard({ icon: Icon, title, subtitle, children }) {
@@ -544,13 +545,16 @@ export default function Settings() {
         </div>
       </SettingsCard>
 
+      {/* Contact / get your own copy */}
+      <ContactCard />
+
       {/* App info footer */}
       <div className="text-center py-4">
         <p className="text-xs text-gray-400 dark:text-gray-500">
           VYDHYA 2.0 — Hospital Management System
         </p>
         <p className="text-xs text-gray-300 dark:text-gray-600 mt-1">
-          Built with React · FastAPI · MySQL
+          Built with React · FastAPI · PostgreSQL
         </p>
       </div>
     </div>

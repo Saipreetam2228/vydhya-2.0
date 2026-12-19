@@ -4,6 +4,7 @@ import { Activity, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import authService from "../services/authService";
 import toast from "react-hot-toast";
+import ContactCard from "../components/common/ContactCard";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -205,8 +206,10 @@ export default function Login() {
             Continue as Guest (view only)
           </button>
 
-          <p className="text-center text-xs text-gray-400 mt-8">
-            Hospital Management System · Secure Admin Access
+          <ContactCard variant="compact" />
+
+          <p className="text-center text-xs text-gray-400 mt-6">
+            Demo project · all patient and doctor data is fictional
           </p>
         </div>
       </div>

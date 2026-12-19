@@ -2,9 +2,9 @@ secrete key
 
 2GVwpGzkfcJcoIgyOWxU3TDzqxsMeOOBvYcuehzz5gzgV_YPAYAHIisYG4JCYms5
 
-postgresql://postgres:[YOUR-DATABASE-PASSWORD]@db.xykcyjmqqewiwnqpxkhd.supabase.co:5432/postgres
+postgresql://postgres.xykcyjmqqewiwnqpxkhd:VydhyaAdmin123@aws-0-eu-west-1.pooler.supabase.com:5432/postgres
 
-Database password: Admin@vydhya123
+Database password: VydhyaAdmin123
 
 
 vydhya details-
