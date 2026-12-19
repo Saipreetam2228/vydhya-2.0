@@ -2,6 +2,8 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 from app.core.config import settings
 
+print(f"[startup] database: {settings.DATABASE_DESCRIPTION}", flush=True)
+
 # Create the SQLAlchemy engine
 if settings.DATABASE_URL.startswith("sqlite"):
     engine = create_engine(
