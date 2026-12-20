@@ -10,6 +10,8 @@ const pageTitles = {
   "/patients": "Patient Management",
   "/doctors": "Doctor Management",
   "/appointments": "Appointment Management",
+  "/contact": "Contact",
+  "/messages": "Messages",
   "/settings": "Settings",
 };
 

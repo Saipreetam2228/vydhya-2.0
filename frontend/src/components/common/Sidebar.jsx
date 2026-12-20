@@ -1,4 +1,5 @@
-import { NavLink, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   Users,
@@ -7,8 +8,11 @@ import {
   Settings,
   LogOut,
   Activity,
+  Mail,
+  Inbox,
 } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
+import { contactService } from "../../services/contactService";
 
 // Navigation items — add new pages here as the app grows
 const navItems = [
@@ -16,11 +20,34 @@ const navItems = [
   { label: "Patients", path: "/patients", icon: Users },
   { label: "Doctors", path: "/doctors", icon: Stethoscope },
   { label: "Appointments", path: "/appointments", icon: Calendar },
+  { label: "Contact", path: "/contact", icon: Mail },
+];
+
+// Only the admin sees the inbox
+const adminItems = [
+  { label: "Messages", path: "/messages", icon: Inbox, badge: true },
 ];
 
 export default function Sidebar() {
-  const { logout, user } = useAuth();
+  const { logout, user, isAdmin } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [unread, setUnread] = useState(0);
+
+  // Unread message count for the admin; refreshed whenever the page changes
+  useEffect(() => {
+    if (!isAdmin) return;
+    let active = true;
+    contactService
+      .unreadCount()
+      .then((n) => active && setUnread(n))
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isAdmin, location.pathname]);
+
+  const items = isAdmin ? [...navItems, ...adminItems] : navItems;
 
   const handleLogout = () => {
     logout();
@@ -47,7 +74,7 @@ export default function Sidebar() {
         <p className="text-white/30 text-[10px] font-medium uppercase tracking-widest px-2 mb-3">
           Main Menu
         </p>
-        {navItems.map(({ label, path, icon: Icon }) => (
+        {items.map(({ label, path, icon: Icon, badge }) => (
           <NavLink
             key={path}
             to={path}
@@ -62,6 +89,11 @@ export default function Sidebar() {
           >
             <Icon size={16} />
             {label}
+            {badge && unread > 0 && (
+              <span className="ml-auto min-w-[18px] h-[18px] px-1 rounded-full bg-[#22C55E] text-[10px] font-semibold text-white flex items-center justify-center">
+                {unread > 99 ? "99+" : unread}
+              </span>
+            )}
           </NavLink>
         ))}
 
@@ -96,7 +128,7 @@ export default function Sidebar() {
               {user?.name || "Admin"}
             </p>
             <p className="text-white/40 text-[10px] truncate">
-              {user?.email || "admin@vydhya.com"}
+              {isAdmin ? user?.email || "Admin" : "Guest · view only"}
             </p>
           </div>
         </div>

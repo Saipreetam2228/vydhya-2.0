@@ -8,6 +8,8 @@ import Patients from "./pages/Patients";
 import Doctors from "./pages/Doctors";
 import Appointments from "./pages/Appointments";
 import Settings from "./pages/Settings";
+import Contact from "./pages/Contact";
+import Messages from "./pages/Messages";
 
 // Layout
 import Sidebar from "./components/common/Sidebar";
@@ -75,6 +77,26 @@ export default function App() {
           <ProtectedRoute>
             <AppLayout>
               <Appointments />
+            </AppLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/contact"
+        element={
+          <ProtectedRoute>
+            <AppLayout>
+              <Contact />
+            </AppLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/messages"
+        element={
+          <ProtectedRoute>
+            <AppLayout>
+              <Messages />
             </AppLayout>
           </ProtectedRoute>
         }

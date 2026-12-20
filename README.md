@@ -6,7 +6,7 @@
 
 **A Class XII school project, rebuilt from scratch as a live, full-stack web application.**
 
-[**Live demo**](https://vydhya.netlify.app) · [Backend API docs](https://vydhya-2-0.onrender.com/docs) · [Contact me](www.linkedin.com/in/alaghari-saipreetam)
+[**Live demo**](https://vydhya.netlify.app) · [Backend API docs](https://vydhya-2-0.onrender.com/docs) · [Contact me](https://www.linkedin.com/in/alaghari-saipreetam)
 
 ![React](https://img.shields.io/badge/React-Vite-61DAFB?logo=react&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
@@ -30,13 +30,15 @@ Guests can explore everything but cannot add, edit or delete. Admin access is pr
 
 ## What it does
 
-| Area               | Features                                                                                           |
-| ------------------ | -------------------------------------------------------------------------------------------------- |
-| **Dashboard**      | Live totals for patients, doctors and appointments, plus a real weekly-admissions chart            |
-| **Patients**       | Add, view, edit, delete, search and paginate                                                       |
-| **Doctors**        | Same, with specialty, experience and availability (Active / On Leave / Inactive)                   |
-| **Appointments**   | Book with a real patient and doctor, filter by status, edit status from the edit form              |
-| **Settings**       | Change profile and password (admin), light / dark theme                                            |
+| Area | Features |
+|---|---|
+| **Dashboard** | Live totals for patients, doctors and appointments, plus a real weekly-admissions chart |
+| **Patients** | Add, view, edit, delete, search and paginate |
+| **Doctors** | Same, with specialty, experience and availability (Active / On Leave / Inactive) |
+| **Appointments** | Book with a real patient and doctor, filter by status, edit status from the edit form |
+| **Contact** | A contact form (name, email or phone, topic, message) with spam protection, open to guests and admins |
+| **Messages** | Admin-only inbox: read, reply by email, call, mark read/unread, delete. Optional email alert for every new message |
+| **Settings** | Change profile and password (admin), light / dark theme |
 | **Access control** | **Admin** can change data. **Guest** is read-only, enforced by the server, not just hidden buttons |
 
 ## How it is built
@@ -53,9 +55,9 @@ flowchart LR
 - **Roles:** the JWT carries a `role` (`admin` or `guest`). Every route that changes data requires `admin`.
 
 ### Security notes
-
 - Passwords are hashed with bcrypt, never stored in plain text
 - All data routes need a valid token; guests get `403` on any write
+- The contact form needs a login (guest is enough), limits each visitor to 5 messages an hour, and uses a hidden honeypot field against bots
 - CORS only allows the websites listed in `ALLOWED_ORIGINS`
 - Not built yet: rate limiting, audit logs, multi-hospital data separation
 
@@ -100,7 +102,6 @@ You will have your own database, your own admin account, and your own empty hosp
 Free-tier services change their limits, so check each one's current terms.
 
 ### 1. Database — Supabase
-
 1. Create a project at supabase.com. Choose a password with **letters and numbers only**.
 2. Click **Connect**, choose **Session pooler**, and copy the address. Put your password in place of the placeholder.
 3. On your computer, point the backend at it and create the tables:
@@ -110,53 +111,53 @@ Free-tier services change their limits, so check each one's current terms.
    set DATABASE_URL=postgresql://...your address...
    python seed.py
    ```
-4. In the Supabase **SQL Editor**, turn on row-level security for the four tables:
+4. Start the backend once (Render does this on deploy) so it creates every table, then in the Supabase **SQL Editor** turn on row-level security:
    ```sql
    alter table public.admin_users enable row level security;
    alter table public.doctors enable row level security;
    alter table public.patients enable row level security;
    alter table public.appointments enable row level security;
+   alter table public.contact_messages enable row level security;
    ```
 
 ### 2. Backend — Render
-
 Create a **Web Service** from your fork of this repository.
 
-| Setting        | Value                                              |
-| -------------- | -------------------------------------------------- |
-| Root Directory | `backend`                                          |
-| Build Command  | `pip install -r requirements.txt`                  |
-| Start Command  | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
+| Setting | Value |
+|---|---|
+| Root Directory | `backend` |
+| Build Command | `pip install -r requirements.txt` |
+| Start Command | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
 
-| Environment variable          | Value                                   |
-| ----------------------------- | --------------------------------------- |
-| `DATABASE_URL`                | your Supabase Session pooler address    |
-| `SECRET_KEY`                  | a long random text                      |
-| `ALGORITHM`                   | `HS256`                                 |
-| `ACCESS_TOKEN_EXPIRE_MINUTES` | `1440`                                  |
-| `ALLOWED_ORIGINS`             | your Netlify address, no trailing slash |
-| `PYTHON_VERSION`              | `3.12.8`                                |
+| Environment variable | Value |
+|---|---|
+| `DATABASE_URL` | your Supabase Session pooler address |
+| `SECRET_KEY` | a long random text |
+| `ALGORITHM` | `HS256` |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | `1440` |
+| `ALLOWED_ORIGINS` | your Netlify address, no trailing slash |
+| `PYTHON_VERSION` | `3.12.8` |
+| `RESEND_API_KEY` | optional: emails you when someone uses the contact form (free plan at resend.com) |
+| `NOTIFY_EMAIL` | optional: where those alerts go (with Resend's free test sender, the email you signed up with) |
 
 Check `https://YOUR-SERVICE.onrender.com/health` — it should say `{"status":"ok"}`.
 
 ### 3. Frontend — Netlify
-
 Import your fork. Base directory `frontend`, build command `npm run build`, publish directory `dist`.
 
-| Environment variable    | Value                                  |
-| ----------------------- | -------------------------------------- |
-| `VITE_API_BASE_URL`     | your Render address, no trailing slash |
-| `NODE_VERSION`          | `22`                                   |
-| `VITE_CONTACT_LINKEDIN` | optional: your LinkedIn link           |
+| Environment variable | Value |
+|---|---|
+| `VITE_API_BASE_URL` | your Render address, no trailing slash |
+| `NODE_VERSION` | `22` |
+| `VITE_CONTACT_LINKEDIN` | optional: your LinkedIn link (with or without `https://`) |
+| `VITE_CONTACT_EMAIL` | optional: the email shown on the Contact page |
 
 ### 4. Keep it awake (optional)
-
 Free servers sleep. A free monitor such as UptimeRobot can visit `/health` every 5 minutes.
 
 ---
 
 ## Roadmap — Version 3
-
 - Separate workspaces so each clinic gets its own private data
 - Patient login with a patient ID, and a "my appointments" view
 - Fee structure and doctor availability calendar
@@ -169,4 +170,4 @@ VYDHYA began as a Class XII Computer Science project (Python, Tkinter and MySQL)
 Sri Sathya Sai Institute of Educare, Chromepet, built by a team of three.
 Version 2.0 is a full rebuild: new architecture, real authentication, roles, cloud deployment.
 
-**Contact:** [LinkedIn](www.linkedin.com/in/alaghari-saipreetam) · Issues and suggestions are welcome.
+**Contact:** [LinkedIn](https://www.linkedin.com/in/alaghari-saipreetam) · Issues and suggestions are welcome.

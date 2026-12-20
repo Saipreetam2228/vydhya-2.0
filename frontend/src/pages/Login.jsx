@@ -206,7 +206,7 @@ export default function Login() {
             Continue as Guest (view only)
           </button>
 
-          <ContactCard variant="compact" />
+          <ContactCard />
 
           <p className="text-center text-xs text-gray-400 mt-6">
             Demo project · all patient and doctor data is fictional

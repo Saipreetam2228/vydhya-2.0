@@ -13,7 +13,6 @@ import { useAuth } from "../hooks/useAuth";
 import { ThemeContext } from "../context/ThemeContext";
 import toast from "react-hot-toast";
 import api from "../services/api";
-import ContactCard from "../components/common/ContactCard";
 
 // Reusable section card wrapper
 function SettingsCard({ icon: Icon, title, subtitle, children }) {
@@ -544,9 +543,6 @@ export default function Settings() {
           </div>
         </div>
       </SettingsCard>
-
-      {/* Contact / get your own copy */}
-      <ContactCard />
 
       {/* App info footer */}
       <div className="text-center py-4">

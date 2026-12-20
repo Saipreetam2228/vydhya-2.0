@@ -3,7 +3,7 @@ from fastapi import FastAPI, HTTPException
 from sqlalchemy import text
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.database import Base, engine
-from app.routes import auth, patients, doctors, appointments, dashboard, settings
+from app.routes import auth, patients, doctors, appointments, dashboard, settings, contact
 
 # Create all database tables from models
 # In production you would use Alembic migrations instead
@@ -39,6 +39,7 @@ app.include_router(doctors.router)
 app.include_router(appointments.router)
 app.include_router(dashboard.router)
 app.include_router(settings.router)
+app.include_router(contact.router)
 
 
 @app.get("/")
