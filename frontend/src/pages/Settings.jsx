@@ -13,6 +13,10 @@ import { useAuth } from "../hooks/useAuth";
 import { ThemeContext } from "../context/ThemeContext";
 import toast from "react-hot-toast";
 import api from "../services/api";
+import PreferencesCard from "../components/settings/PreferencesCard";
+import SessionCard from "../components/settings/SessionCard";
+import DataBackupCard from "../components/settings/DataBackupCard";
+import SystemStatusCard from "../components/settings/SystemStatusCard";
 
 // Reusable section card wrapper
 function SettingsCard({ icon: Icon, title, subtitle, children }) {
@@ -543,6 +547,12 @@ export default function Settings() {
           </div>
         </div>
       </SettingsCard>
+
+      {/* ── More settings ─────────────────────────────────────────── */}
+      <PreferencesCard />
+      <SessionCard />
+      {isAdmin && <DataBackupCard />}
+      <SystemStatusCard />
 
       {/* App info footer */}
       <div className="text-center py-4">

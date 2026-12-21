@@ -36,9 +36,9 @@ Guests can explore everything but cannot add, edit or delete. Admin access is pr
 | **Patients** | Add, view, edit, delete, search and paginate |
 | **Doctors** | Same, with specialty, experience and availability (Active / On Leave / Inactive) |
 | **Appointments** | Book with a real patient and doctor, filter by status, edit status from the edit form |
-| **Contact** | A contact form (name, email or phone, topic, message) with spam protection, open to guests and admins |
+| **Contact** | A contact form (name, email, optional phone, topic, message) with spam protection, open to guests and admins |
 | **Messages** | Admin-only inbox: read, reply by email, call, mark read/unread, delete. Optional email alert for every new message |
-| **Settings** | Change profile and password (admin), light / dark theme |
+| **Settings** | Profile and password (admin), light / dark theme, rows-per-page and 12/24-hour preferences, session info, one-click CSV data backup (admin), live system status |
 | **Access control** | **Admin** can change data. **Guest** is read-only, enforced by the server, not just hidden buttons |
 
 ## How it is built

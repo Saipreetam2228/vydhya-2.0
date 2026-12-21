@@ -29,7 +29,7 @@ def notify_owner(name, email, phone, topic, message) -> None:
     body = (
         f"New message on VYDHYA\n\n"
         f"From:   {name}\n"
-        f"Email:  {email or '-'}\n"
+        f"Email:  {email}\n"
         f"Phone:  {phone or '-'}\n"
         f"Topic:  {topic}\n\n"
         f"{message}\n"
@@ -40,8 +40,7 @@ def notify_owner(name, email, phone, topic, message) -> None:
         "subject": f"[VYDHYA] {_one_line(topic, 40)} - {_one_line(name, 40)}",
         "text": body,
     }
-    if email:
-        payload["reply_to"] = email
+    payload["reply_to"] = email
     req = urllib.request.Request(
         "https://api.resend.com/emails",
         data=json.dumps(payload).encode("utf-8"),

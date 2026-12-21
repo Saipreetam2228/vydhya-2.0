@@ -8,8 +8,8 @@ import PatientForm from "../components/forms/PatientForm";
 import { patientService } from "../services/patientService";
 import toast from "react-hot-toast";
 import { useAuth } from "../hooks/useAuth";
+import { getRowsPerPage } from "../utils/preferences";
 
-const ITEMS_PER_PAGE = 5;
 
 // Maps frontend form fields to backend field names
 function toApiPayload(form) {
@@ -49,6 +49,7 @@ function fromApiResponse(patient) {
 
 export default function Patients() {
   const { isAdmin } = useAuth();
+  const ITEMS_PER_PAGE = getRowsPerPage();
   const [patients, setPatients] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");

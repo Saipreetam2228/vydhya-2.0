@@ -8,8 +8,8 @@ import DoctorForm from "../components/forms/DoctorForm";
 import { doctorService } from "../services/doctorService";
 import toast from "react-hot-toast";
 import { useAuth } from "../hooks/useAuth";
+import { getRowsPerPage } from "../utils/preferences";
 
-const ITEMS_PER_PAGE = 5;
 
 function fromApiResponse(doctor) {
   return {
@@ -53,6 +53,7 @@ function StatStrip({ label, value, color }) {
 
 export default function Doctors() {
   const { isAdmin } = useAuth();
+  const ITEMS_PER_PAGE = getRowsPerPage();
   const [doctors, setDoctors] = useState([]);
   // eslint-disable-next-line no-unused-vars
   const [loading, setLoading] = useState(true);

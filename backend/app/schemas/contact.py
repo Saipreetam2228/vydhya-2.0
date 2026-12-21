@@ -1,7 +1,7 @@
 import re
 from datetime import datetime
 from typing import Optional
-from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
+from pydantic import BaseModel, EmailStr, Field, field_validator
 
 TOPICS = [
     "Request my own copy",
@@ -14,8 +14,8 @@ TOPICS = [
 
 class ContactCreate(BaseModel):
     name: str = Field(min_length=2, max_length=100)
-    email: Optional[EmailStr] = None
-    phone: Optional[str] = None
+    email: EmailStr                      # required: this is how I reply
+    phone: Optional[str] = None          # optional
     topic: str
     message: str = Field(min_length=10, max_length=2000)
     # Honeypot: real people never see or fill this field, bots usually do
@@ -25,11 +25,6 @@ class ContactCreate(BaseModel):
     @classmethod
     def strip_text(cls, v: str) -> str:
         return v.strip()
-
-    @field_validator("email", mode="before")
-    @classmethod
-    def empty_email_is_none(cls, v):
-        return v or None
 
     @field_validator("phone", mode="before")
     @classmethod
@@ -47,12 +42,6 @@ class ContactCreate(BaseModel):
         if v not in TOPICS:
             raise ValueError("Choose one of the listed topics")
         return v
-
-    @model_validator(mode="after")
-    def need_a_way_to_reply(self):
-        if not self.email and not self.phone:
-            raise ValueError("Please give an email address or a phone number so I can reply")
-        return self
 
 
 class ContactMessageOut(BaseModel):

@@ -91,8 +91,8 @@ export default function Contact() {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
-    if (errors[name] || errors.contactWay) {
-      setErrors((prev) => ({ ...prev, [name]: "", contactWay: "" }));
+    if (errors[name]) {
+      setErrors((prev) => ({ ...prev, [name]: "" }));
     }
   };
 
@@ -101,12 +101,11 @@ export default function Contact() {
     if (form.name.trim().length < 2) e.name = "Please enter your name";
     const email = form.email.trim();
     const phone = form.phone.replace(/[\s\-()]/g, "");
-    if (email && !/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(email))
+    if (!email) e.email = "Please enter your email address so I can reply";
+    else if (!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(email))
       e.email = "Enter a valid email address";
     if (phone && !/^\+?\d{10,14}$/.test(phone))
       e.phone = "Enter a valid phone number (10 to 14 digits)";
-    if (!email && !phone)
-      e.contactWay = "Please give an email address or a phone number so I can reply";
     if (form.message.trim().length < 10)
       e.message = "Please write at least 10 characters";
     return e;
@@ -259,14 +258,17 @@ export default function Contact() {
               </Field>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Field label="Email" optional error={errors.email}>
+                <Field
+                  label={<>Email <span className="text-red-500">*</span></>}
+                  error={errors.email}
+                >
                   <input
                     name="email"
                     type="email"
                     value={form.email}
                     onChange={handleChange}
                     placeholder="you@example.com"
-                    className={inputCls(!!errors.email || !!errors.contactWay)}
+                    className={inputCls(!!errors.email)}
                   />
                 </Field>
                 <Field label="Phone" optional error={errors.phone}>
@@ -278,18 +280,15 @@ export default function Contact() {
                       value={form.phone}
                       onChange={handleChange}
                       placeholder="+91 98xxxxxxxx"
-                      className={`${inputCls(!!errors.phone || !!errors.contactWay)} pl-9`}
+                      className={`${inputCls(!!errors.phone)} pl-9`}
                     />
                   </div>
                 </Field>
               </div>
-              {errors.contactWay ? (
-                <p className="text-red-500 text-xs -mt-2">{errors.contactWay}</p>
-              ) : (
-                <p className="text-xs text-gray-400 -mt-2">
-                  Give at least one, so I know where to reply.
-                </p>
-              )}
+              <p className="text-xs text-gray-400 -mt-2">
+                I will reply to your email. Add a phone number only if you would
+                like a call.
+              </p>
 
               <Field label="Your message" error={errors.message}>
                 <textarea

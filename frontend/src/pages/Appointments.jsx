@@ -16,13 +16,16 @@ import { patientService } from "../services/patientService";
 import { doctorService } from "../services/doctorService";
 import toast from "react-hot-toast";
 import { useAuth } from "../hooks/useAuth";
+import { getRowsPerPage, getTimeFormat } from "../utils/preferences";
 
-const ITEMS_PER_PAGE = 5;
 const STATUS_FILTERS = ["All", "Scheduled", "Completed", "Cancelled"];
 
 function formatTime(time) {
   if (!time) return "—";
   const [h, m] = time.split(":").map(Number);
+  if (getTimeFormat() === "24h") {
+    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+  }
   const suffix = h >= 12 ? "PM" : "AM";
   const hour = h % 12 || 12;
   return `${hour}:${String(m).padStart(2, "0")} ${suffix}`;
@@ -271,6 +274,7 @@ function AppointmentForm({ initial, onSubmit, onCancel, patients, doctors }) {
 
 export default function Appointments() {
   const { isAdmin } = useAuth();
+  const ITEMS_PER_PAGE = getRowsPerPage();
   const [appointments, setAppointments] = useState([]);
   const [patients, setPatients] = useState([]);
   const [doctors, setDoctors] = useState([]);

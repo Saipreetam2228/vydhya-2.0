@@ -14,19 +14,29 @@ import {
 import { useAuth } from "../../hooks/useAuth";
 import { contactService } from "../../services/contactService";
 
-// Navigation items — add new pages here as the app grows
-const navItems = [
+// Main menu - add new pages here as the app grows
+const mainItems = [
   { label: "Dashboard", path: "/", icon: LayoutDashboard },
   { label: "Patients", path: "/patients", icon: Users },
   { label: "Doctors", path: "/doctors", icon: Stethoscope },
   { label: "Appointments", path: "/appointments", icon: Calendar },
-  { label: "Contact", path: "/contact", icon: Mail },
 ];
 
-// Only the admin sees the inbox
-const adminItems = [
+// System menu: Settings, then Contact, then (admin only) the Messages inbox
+const systemItems = [
+  { label: "Settings", path: "/settings", icon: Settings },
+  { label: "Contact", path: "/contact", icon: Mail },
+];
+const adminSystemItems = [
   { label: "Messages", path: "/messages", icon: Inbox, badge: true },
 ];
+
+const linkClass = ({ isActive }) =>
+  `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all duration-150 ${
+    isActive
+      ? "bg-secondary/20 text-white border-l-2 border-secondary"
+      : "text-white/50 hover:text-white hover:bg-white/5"
+  }`;
 
 export default function Sidebar() {
   const { logout, user, isAdmin } = useAuth();
@@ -47,12 +57,24 @@ export default function Sidebar() {
     };
   }, [isAdmin, location.pathname]);
 
-  const items = isAdmin ? [...navItems, ...adminItems] : navItems;
+  const system = isAdmin ? [...systemItems, ...adminSystemItems] : systemItems;
 
   const handleLogout = () => {
     logout();
     navigate("/login");
   };
+
+  const renderItem = ({ label, path, icon: Icon, badge }) => (
+    <NavLink key={path} to={path} end={path === "/"} className={linkClass}>
+      <Icon size={16} />
+      {label}
+      {badge && unread > 0 && (
+        <span className="ml-auto min-w-[18px] h-[18px] px-1 rounded-full bg-[#22C55E] text-[10px] font-semibold text-white flex items-center justify-center">
+          {unread > 99 ? "99+" : unread}
+        </span>
+      )}
+    </NavLink>
+  );
 
   return (
     <div className="w-56 bg-[#0F172A] flex flex-col h-full flex-shrink-0">
@@ -70,50 +92,17 @@ export default function Sidebar() {
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 px-3 py-4 space-y-1">
+      <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
         <p className="text-white/30 text-[10px] font-medium uppercase tracking-widest px-2 mb-3">
           Main Menu
         </p>
-        {items.map(({ label, path, icon: Icon, badge }) => (
-          <NavLink
-            key={path}
-            to={path}
-            end={path === "/"}
-            className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all duration-150 ${
-                isActive
-                  ? "bg-secondary/20 text-white border-l-2 border-secondary"
-                  : "text-white/50 hover:text-white hover:bg-white/5"
-              }`
-            }
-          >
-            <Icon size={16} />
-            {label}
-            {badge && unread > 0 && (
-              <span className="ml-auto min-w-[18px] h-[18px] px-1 rounded-full bg-[#22C55E] text-[10px] font-semibold text-white flex items-center justify-center">
-                {unread > 99 ? "99+" : unread}
-              </span>
-            )}
-          </NavLink>
-        ))}
+        {mainItems.map(renderItem)}
 
-        <div className="pt-4">
+        <div className="pt-4 space-y-1">
           <p className="text-white/30 text-[10px] font-medium uppercase tracking-widest px-2 mb-3">
             System
           </p>
-          <NavLink
-            to="/settings"
-            className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all duration-150 ${
-                isActive
-                  ? "bg-secondary/20 text-white border-l-2 border-secondary"
-                  : "text-white/50 hover:text-white hover:bg-white/5"
-              }`
-            }
-          >
-            <Settings size={16} />
-            Settings
-          </NavLink>
+          {system.map(renderItem)}
         </div>
       </nav>
 
