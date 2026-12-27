@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import api from "../../services/api";
 
 // Empty form state — used when adding a new patient
 const emptyForm = {
@@ -18,6 +19,20 @@ const emptyForm = {
 export default function PatientForm({ initial = null, onSubmit, onCancel }) {
   const [form, setForm] = useState(emptyForm);
   const [errors, setErrors] = useState({});
+  const [doctors, setDoctors] = useState([]);
+
+  // Keep the doctor and department lists current
+  useEffect(() => {
+    const load = () => api.get("/doctors/").then((r) => setDoctors(r.data)).catch(() => {});
+    load();
+    const timer = setInterval(load, 10000);
+    return () => clearInterval(timer);
+  }, []);
+  const departments = [...new Set([...doctors.map((d) => d.specialty), form.department].filter(Boolean))].sort();
+  const pickDoctor = (e) => {
+    const doctor = doctors.find((d) => String(d.id) === e.target.value);
+    setForm((prev) => ({ ...prev, doctor: e.target.value, department: doctor?.specialty || prev.department }));
+  };
 
   // If editing, pre-fill the form with existing patient data
   useEffect(() => {
@@ -170,8 +185,8 @@ export default function PatientForm({ initial = null, onSubmit, onCancel }) {
             />
           </div>
 
-          {/* Status */}
-          <div>
+          {/* Status: only when editing; new patients start as Active */}
+          {initial && <div>
             <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
               Status <span className="text-danger">*</span>
             </label>
@@ -185,7 +200,7 @@ export default function PatientForm({ initial = null, onSubmit, onCancel }) {
               <option>Under Observation</option>
               <option>Discharged</option>
             </select>
-          </div>
+          </div>}
 
           {/* Contact */}
           <div>
@@ -245,30 +260,24 @@ export default function PatientForm({ initial = null, onSubmit, onCancel }) {
           Medical Assignment
         </p>
         <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Assigned Doctor
-            </label>
-            <input
-              name="doctor"
-              value={form.doctor}
-              onChange={handleChange}
-              placeholder="e.g. Dr. Priya Sharma"
-              className="input-field"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Department
-            </label>
-            <input
-              name="department"
-              value={form.department}
-              onChange={handleChange}
-              placeholder="e.g. Cardiology"
-              className="input-field"
-            />
-          </div>
+          <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
+            Department
+            <select name="department" value={form.department} onChange={(e) => setForm((prev) => ({ ...prev, department: e.target.value, doctor: "" }))} className="input-field mt-1">
+              <option value="">Select department</option>
+              {departments.map((name) => (
+                <option key={name}>{name}</option>
+              ))}
+            </select>
+          </label>
+          <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
+            Assigned Doctor
+            <select name="doctor" value={form.doctor} onChange={pickDoctor} className="input-field mt-1">
+              <option value="">{doctors.length ? "Select doctor" : "Add a doctor first"}</option>
+              {doctors.filter((d) => !form.department || d.specialty === form.department).map((d) => (
+                <option key={d.id} value={d.id}>Dr. {d.first_name} {d.last_name}</option>
+              ))}
+            </select>
+          </label>
         </div>
       </div>
 

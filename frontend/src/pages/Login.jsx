@@ -4,6 +4,7 @@ import { Activity, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import authService from "../services/authService";
 import toast from "react-hot-toast";
+import Network from "../components/common/Network";
 import GoogleButton from "../components/common/GoogleButton";
 
 export default function Login() {
@@ -69,9 +70,11 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#0a2a5e] to-[#0077cc]">
+    <div className="relative overflow-hidden min-h-screen flex flex-col items-center justify-center gap-6 p-4 bg-gradient-to-br from-[#040b1f] via-[#0a2a5e] to-[#065f73]">
+      <Network />
+      <p className="relative text-center text-cyan-100 text-lg tracking-wide">Every patient, every doctor, one connected care.</p>
       <style>{`@keyframes beat{to{stroke-dashoffset:-1000}}@media (prefers-reduced-motion:reduce){.ecg{animation:none!important}}`}</style>
-      <div className="w-full max-w-3xl grid md:grid-cols-2 rounded-3xl overflow-hidden shadow-2xl bg-white">
+      <div className="relative w-full max-w-3xl grid md:grid-cols-2 rounded-3xl overflow-hidden shadow-2xl bg-white">
         <div className="relative overflow-hidden hidden md:flex flex-col justify-center p-10 text-white bg-gradient-to-br from-[#0f4c81] to-[#0a8cf0]">
           <div className="absolute -bottom-16 -left-10 w-48 h-48 rounded-full bg-white/10" />
           <div className="absolute -top-12 -right-12 w-40 h-40 rounded-full bg-white/10" />

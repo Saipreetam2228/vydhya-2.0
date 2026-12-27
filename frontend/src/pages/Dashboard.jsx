@@ -29,36 +29,40 @@ function getGreeting() {
 }
 
 // Builds the last-7-days array with real admission counts
-function buildWeeklyData(patients) {
-  const days = [];
-  const today = new Date();
+const PERIODS = { hourly: 24, daily: 7, weekly: 8, monthly: 12, yearly: 5 };
 
-  for (let i = 6; i >= 0; i--) {
-    const d = new Date(today);
-    d.setDate(today.getDate() - i);
-
-    const label = d.toLocaleDateString("en-IN", { weekday: "short" });
-    const fullDate = d.toLocaleDateString("en-IN", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    });
-    const dateStr = d.toISOString().split("T")[0]; // YYYY-MM-DD
-
-    // Count patients whose created_at matches this date
-    const count = patients.filter((p) => {
-      if (!p.created_at) return false;
-      return p.created_at.split("T")[0] === dateStr;
-    }).length;
-
-    days.push({
+function buildData(patients, period) {
+  const times = patients
+    .filter((p) => p.created_at)
+    .map((p) => new Date(/Z|\+\d\d:\d\d$/.test(p.created_at) ? p.created_at : p.created_at + "Z"));
+  const now = new Date();
+  const [y, m, d, h] = [now.getFullYear(), now.getMonth(), now.getDate(), now.getHours()];
+  const start = {
+    hourly: (i) => new Date(y, m, d, h - i),
+    daily: (i) => new Date(y, m, d - i),
+    weekly: (i) => new Date(y, m, d - 6 - 7 * i),
+    monthly: (i) => new Date(y, m - i, 1),
+    yearly: (i) => new Date(y - i, 0, 1),
+  }[period];
+  const format = {
+    hourly: { hour: "numeric" },
+    daily: { weekday: "short" },
+    weekly: { day: "numeric", month: "short" },
+    monthly: { month: "short" },
+    yearly: { year: "numeric" },
+  }[period];
+  return Array.from({ length: PERIODS[period] }, (_, k) => {
+    const i = PERIODS[period] - 1 - k;
+    const from = start(i);
+    const to = i === 0 ? new Date(8.64e15) : start(i - 1);
+    const label = from.toLocaleString("en-IN", format);
+    return {
       day: label,
-      fullDate,
-      admissions: count,
+      fullDate: period === "hourly" ? `${from.toLocaleDateString("en-IN")} ${label}` : period === "weekly" ? `Week from ${label}` : from.toLocaleDateString("en-IN", period === "daily" ? { dateStyle: "medium" } : format),
+      admissions: times.filter((t) => t >= from && t < to).length,
       isToday: i === 0,
-    });
-  }
-  return days;
+    };
+  });
 }
 
 // Custom tooltip showing exact date + count
@@ -86,7 +90,9 @@ export default function Dashboard() {
     total_appointments: 0,
     today_appointments: 0,
   });
-  const [weeklyData, setWeeklyData] = useState([]);
+  const [allPatients, setAllPatients] = useState([]);
+  const [period, setPeriod] = useState("daily");
+  const weeklyData = buildData(allPatients, period);
   const [recentAppointments, setRecentAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [currentDate, setCurrentDate] = useState("");
@@ -105,13 +111,12 @@ export default function Dashboard() {
     loadData();
 
     // Refresh every 60 seconds so chart stays live
-    const interval = setInterval(loadData, 60000);
+    const interval = setInterval(loadData, 10000);
     return () => clearInterval(interval);
   }, []);
 
   const loadData = async () => {
     try {
-      setLoading(true);
       const [statsData, appointmentsData, patientsData] = await Promise.all([
         dashboardService.getStats(),
         api.get("/appointments/").then((r) => r.data.slice(0, 5)),
@@ -121,7 +126,7 @@ export default function Dashboard() {
       setRecentAppointments(appointmentsData);
 
       // Build live weekly chart from real patient created_at dates
-      setWeeklyData(buildWeeklyData(patientsData));
+      setAllPatients(patientsData);
     } catch (err) {
       console.error("Dashboard load error:", err);
     } finally {
@@ -186,19 +191,24 @@ export default function Dashboard() {
           <div className="flex items-center justify-between mb-5">
             <div>
               <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
-                Weekly Admissions
+                Admissions
               </h3>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                Live patient registrations — last 7 days
+                Live patient registrations
               </p>
             </div>
+            <select aria-label="Chart period" value={period} onChange={(e) => setPeriod(e.target.value)} className="input-field w-auto ml-auto mr-4 capitalize">
+              {Object.keys(PERIODS).map((k) => (
+                <option key={k} value={k}>{k}</option>
+              ))}
+            </select>
             <div className="text-right">
               <div className="flex items-center gap-1.5 text-xs text-[#22C55E] font-medium justify-end">
                 <TrendingUp size={13} />
-                {totalThisWeek} this week
+                {totalThisWeek} shown
               </div>
               <p className="text-xs text-gray-400 mt-0.5">
-                Auto-refreshes every 60s
+                Auto-refreshes every 10s
               </p>
             </div>
           </div>
@@ -253,7 +263,7 @@ export default function Dashboard() {
             <div className="flex items-center gap-1.5">
               <div className="w-3 h-3 rounded bg-[#0F4C81] opacity-70" />
               <span className="text-xs text-gray-500 dark:text-gray-400">
-                Previous days
+                Earlier
               </span>
             </div>
             <div className="flex items-center gap-1.5">

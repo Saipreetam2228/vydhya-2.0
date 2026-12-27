@@ -22,7 +22,7 @@ function toApiPayload(form) {
     contact: form.contact,
     email: form.email || null,
     address: form.address || null,
-    doctor_id: null,
+    doctor_id: form.doctor ? Number(form.doctor) : null,
     department: form.department || null,
     status: form.status,
   };
@@ -41,7 +41,7 @@ function fromApiResponse(patient) {
     contact: patient.contact,
     email: patient.email || "",
     address: patient.address || "",
-    doctor: "",
+    doctor: String(patient.doctor_id || ""),
     department: patient.department || "",
     status: patient.status,
   };
