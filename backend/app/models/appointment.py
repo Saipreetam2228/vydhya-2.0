@@ -2,6 +2,7 @@ from sqlalchemy import Column, Integer, String, DateTime, Date, Time, Enum, Text
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from app.core.database import Base
+from app.models.user import AppUser  # noqa: F401
 import enum
 
 
@@ -30,6 +31,7 @@ class Appointment(Base):
         default=AppointmentStatus.scheduled,
         nullable=False
     )
+    owner_id = Column(Integer, ForeignKey("app_users.id", ondelete="CASCADE"), nullable=True)
     created_at = Column(DateTime, server_default=func.now())
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
 

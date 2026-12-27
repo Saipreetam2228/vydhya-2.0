@@ -4,7 +4,10 @@ from jose import JWTError, jwt
 import bcrypt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from sqlalchemy.orm import Session
 from app.core.config import settings
+from app.core.database import get_db
+from app.core import scope  # noqa: F401  (turns on workspace privacy)
 
 
 # Bearer token extractor
@@ -56,12 +59,15 @@ def decode_token(token: str) -> dict:
 
 def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
+    db: Session = Depends(get_db),
 ):
     """
     FastAPI dependency injected into every protected route.
     Extracts and validates the JWT token from the Authorization header.
     """
-    return decode_token(credentials.credentials)
+    user = decode_token(credentials.credentials)
+    db.info["owner"] = int(user["sub"]) if user.get("role") == "user" else None
+    return user
 
 
 def require_admin(user: dict = Depends(get_current_user)):
@@ -73,5 +79,15 @@ def require_admin(user: dict = Depends(get_current_user)):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="This account is view-only. Admin access is required.",
+        )
+    return user
+
+
+def require_writer(user: dict = Depends(get_current_user)):
+    """Admin, or a Google user working inside their own workspace."""
+    if user.get("role") not in ("admin", "user"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This account is view-only.",
         )
     return user

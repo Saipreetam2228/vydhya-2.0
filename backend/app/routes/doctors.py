@@ -2,14 +2,15 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from typing import List
 from app.core.database import get_db
-from app.core.security import get_current_user, require_admin
+from app.core.security import get_current_user, require_writer
 from app.models.doctor import Doctor
 from app.schemas.doctor import DoctorCreate, DoctorUpdate, DoctorResponse
 
 router = APIRouter(prefix="/doctors", tags=["Doctors"])
 
 def _generate_next_serial_id(db: Session, field, prefix: str) -> str:
-    rows = db.query(field).all()
+    # IDs stay unique across all workspaces
+    rows = db.query(field).execution_options(skip_scope=True).all()
     max_serial = 0
     for (value,) in rows:
         if value and isinstance(value, str) and value.startswith(prefix + "-"):
@@ -34,7 +35,7 @@ def get_doctors(
 def create_doctor(
     data: DoctorCreate,
     db: Session = Depends(get_db),
-    _=Depends(require_admin),
+    _=Depends(require_writer),
 ):
     doctor = Doctor(
         **data.model_dump(),
@@ -61,7 +62,7 @@ def update_doctor(
     doctor_id: int,
     data: DoctorUpdate,
     db: Session = Depends(get_db),
-    _=Depends(require_admin),
+    _=Depends(require_writer),
 ):
     doctor = db.query(Doctor).filter(Doctor.id == doctor_id).first()
     if not doctor:
@@ -76,7 +77,7 @@ def update_doctor(
 def delete_doctor(
     doctor_id: int,
     db: Session = Depends(get_db),
-    _=Depends(require_admin),
+    _=Depends(require_writer),
 ):
     doctor = db.query(Doctor).filter(Doctor.id == doctor_id).first()
     if not doctor:

@@ -1,7 +1,8 @@
-from sqlalchemy import Column, Integer, String, DateTime, Enum
+from sqlalchemy import Column, Integer, String, DateTime, Enum, ForeignKey
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from app.core.database import Base
+from app.models.user import AppUser  # noqa: F401
 import enum
 
 
@@ -27,6 +28,7 @@ class Doctor(Base):
         default=DoctorStatus.active,
         nullable=False
     )
+    owner_id = Column(Integer, ForeignKey("app_users.id", ondelete="CASCADE"), nullable=True)
     created_at = Column(DateTime, server_default=func.now())
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
 

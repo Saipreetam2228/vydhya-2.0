@@ -2,6 +2,7 @@ from sqlalchemy import Column, Integer, String, DateTime, Date, Enum, Text, Fore
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from app.core.database import Base
+from app.models.user import AppUser  # noqa: F401
 import enum
 
 
@@ -27,7 +28,7 @@ class Patient(Base):
     age = Column(Integer)
     gender = Column(Enum(GenderEnum), nullable=False)
     dob = Column(Date)
-    contact = Column(String(15), unique=True, nullable=False, index=True)
+    contact = Column(String(15), nullable=False, index=True)
     email = Column(String(150))
     address = Column(Text)
     doctor_id = Column(Integer, ForeignKey("doctors.id", ondelete="SET NULL"), nullable=True)
@@ -37,6 +38,7 @@ class Patient(Base):
         default=PatientStatus.active,
         nullable=False
     )
+    owner_id = Column(Integer, ForeignKey("app_users.id", ondelete="CASCADE"), nullable=True)
     created_at = Column(DateTime, server_default=func.now())
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
 

@@ -1,3 +1,7 @@
+import os
+
+from google.auth.transport import requests as google_requests
+from google.oauth2 import id_token
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.core.database import get_db
@@ -8,7 +12,8 @@ from app.core.security import (
     require_admin,
 )
 from app.models.admin import AdminUser
-from app.schemas.auth import LoginRequest, TokenResponse, PasswordChangeRequest
+from app.models.user import AppUser
+from app.schemas.auth import GoogleLoginRequest, LoginRequest, TokenResponse, PasswordChangeRequest
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -40,6 +45,41 @@ def login(request: LoginRequest, db: Session = Depends(get_db)):
             "email": admin.email,
             "role": "admin",
         },
+    )
+
+
+@router.post("/google", response_model=TokenResponse)
+def google_login(request: GoogleLoginRequest, db: Session = Depends(get_db)):
+    """Verify Google's sign-in token and open the person's private workspace."""
+    client_id = os.getenv("GOOGLE_CLIENT_ID")
+    if not client_id:
+        raise HTTPException(status_code=503, detail="Google sign-in is not set up yet")
+    try:
+        info = id_token.verify_oauth2_token(
+            request.credential, google_requests.Request(), client_id
+        )
+    except ValueError:
+        raise HTTPException(status_code=401, detail="Google sign-in failed")
+    if not info.get("email_verified"):
+        raise HTTPException(status_code=401, detail="Google email is not verified")
+
+    user = db.query(AppUser).filter(AppUser.google_sub == info["sub"]).first()
+    if not user:
+        user = AppUser(
+            google_sub=info["sub"],
+            email=info["email"],
+            name=info.get("name", info["email"])[:100],
+        )
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+
+    token = create_access_token(
+        data={"sub": str(user.id), "email": user.email, "role": "user"}
+    )
+    return TokenResponse(
+        access_token=token,
+        user={"id": user.id, "name": user.name, "email": user.email, "role": "user"},
     )
 
 

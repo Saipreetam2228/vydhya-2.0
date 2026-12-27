@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from typing import List
 from app.core.database import get_db
-from app.core.security import get_current_user, require_admin
+from app.core.security import get_current_user, require_writer
 from app.models.appointment import Appointment
 from app.schemas.appointment import (
     AppointmentCreate, AppointmentUpdate, AppointmentResponse
@@ -11,7 +11,8 @@ from app.schemas.appointment import (
 router = APIRouter(prefix="/appointments", tags=["Appointments"])
 
 def _generate_next_serial_id(db: Session, field, prefix: str) -> str:
-    rows = db.query(field).all()
+    # IDs stay unique across all workspaces
+    rows = db.query(field).execution_options(skip_scope=True).all()
     max_serial = 0
     for (value,) in rows:
         if value and isinstance(value, str) and value.startswith(prefix + "-"):
@@ -39,7 +40,7 @@ def get_appointments(
 def create_appointment(
     data: AppointmentCreate,
     db: Session = Depends(get_db),
-    _=Depends(require_admin),
+    _=Depends(require_writer),
 ):
     appointment = Appointment(
         **data.model_dump(),
@@ -68,7 +69,7 @@ def update_appointment(
     appointment_id: int,
     data: AppointmentUpdate,
     db: Session = Depends(get_db),
-    _=Depends(require_admin),
+    _=Depends(require_writer),
 ):
     apt = db.query(Appointment).filter(
         Appointment.id == appointment_id
@@ -85,7 +86,7 @@ def update_appointment(
 def delete_appointment(
     appointment_id: int,
     db: Session = Depends(get_db),
-    _=Depends(require_admin),
+    _=Depends(require_writer),
 ):
     apt = db.query(Appointment).filter(
         Appointment.id == appointment_id
