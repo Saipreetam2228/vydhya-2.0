@@ -10,6 +10,8 @@ import {
   Activity,
   Mail,
   Inbox,
+  Building2,
+  KeyRound,
 } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import { contactService } from "../../services/contactService";
@@ -29,7 +31,7 @@ const systemItems = [
 ];
 const adminSystemItems = [
   { label: "Messages", path: "/messages", icon: Inbox, badge: true },
-  { label: "Workspaces", path: "/workspaces", icon: Inbox },
+  { label: "Workspaces", path: "/workspaces", icon: Building2 },
 ];
 
 const linkClass = ({ isActive }) =>
@@ -58,7 +60,7 @@ export default function Sidebar() {
     };
   }, [isAdmin, location.pathname]);
 
-  const system = isAdmin ? [...systemItems, ...adminSystemItems] : systemItems;
+  const system = isAdmin ? [...systemItems, ...adminSystemItems] : user?.role === "user" ? [...systemItems, { label: "My workspaces", path: "/workspaces", icon: Building2 }, { label: "My password", path: "/password", icon: KeyRound }] : systemItems;
 
   const handleLogout = () => {
     logout();

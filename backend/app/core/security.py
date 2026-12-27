@@ -67,9 +67,10 @@ def get_current_user(
     Extracts and validates the JWT token from the Authorization header.
     """
     user = decode_token(credentials.credentials)
-    if user.get("role") == "user" and not db.query(AppUser.id).filter(AppUser.id == int(user["sub"])).first():
+    scoped = user.get("role") in ("user", "viewer")
+    if scoped and not db.query(AppUser.id).filter(AppUser.id == int(user["sub"]), AppUser.deleted.is_(False)).first():
         raise HTTPException(status_code=401, detail="This workspace was removed")
-    db.info["owner"] = int(user["sub"]) if user.get("role") == "user" else None
+    db.info["owner"] = int(user["sub"]) if scoped else None
     return user
 
 

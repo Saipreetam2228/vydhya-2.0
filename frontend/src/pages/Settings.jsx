@@ -435,7 +435,7 @@ export default function Settings() {
         </form>
       </SettingsCard>
       </>
-      ) : (
+      ) : user?.role !== "guest" ? null : (
         <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-100 dark:border-gray-800 p-5">
           <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
             You are viewing as a guest

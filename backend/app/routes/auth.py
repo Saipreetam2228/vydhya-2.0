@@ -1,5 +1,6 @@
 import os
 
+from pydantic import BaseModel, Field
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -10,6 +11,7 @@ from app.core.security import (
     create_access_token,
     hash_password,
     require_admin,
+    get_current_user,
 )
 from app.models.admin import AdminUser
 from app.models.user import AppUser
@@ -26,6 +28,15 @@ def login(request: LoginRequest, db: Session = Depends(get_db)):
     admin = db.query(AdminUser).filter(
         AdminUser.email == request.email
     ).first()
+
+    if not admin:  # an invited person who has set a password
+        member = db.query(AppUser).filter(AppUser.email == request.email.lower()).first()
+        if member and member.password_hash and verify_password(request.password, member.password_hash):
+            token = create_access_token(data={"sub": str(member.id), "email": member.email, "role": "user"})
+            return TokenResponse(
+                access_token=token,
+                user={"id": member.id, "name": member.name, "email": member.email, "role": "user"},
+            )
 
     if not admin or not verify_password(request.password, admin.password_hash):
         raise HTTPException(
@@ -126,3 +137,20 @@ def change_password(
     admin.password_hash = hash_password(request.new_password)
     db.commit()
     return {"message": "Password updated successfully"}
+
+
+class NewPassword(BaseModel):
+    password: str = Field(min_length=8, max_length=72)
+
+
+@router.post("/set-password")
+def set_password(data: NewPassword, db: Session = Depends(get_db), current=Depends(get_current_user)):
+    """A signed-in member creates or resets their own password."""
+    if current.get("role") != "user":
+        raise HTTPException(status_code=403, detail="Members only")
+    member = db.query(AppUser).filter(AppUser.id == int(current["sub"])).first()
+    if member.parent_id:
+        member = db.get(AppUser, member.parent_id)
+    member.password_hash = hash_password(data.password)
+    db.commit()
+    return {"message": "Password saved"}

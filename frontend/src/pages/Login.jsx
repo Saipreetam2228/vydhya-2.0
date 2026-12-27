@@ -5,7 +5,6 @@ import { useAuth } from "../hooks/useAuth";
 import authService from "../services/authService";
 import toast from "react-hot-toast";
 import GoogleButton from "../components/common/GoogleButton";
-import ContactCard from "../components/common/ContactCard";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -70,100 +69,43 @@ export default function Login() {
   };
 
   return (
-    <div className="dark min-h-screen relative overflow-hidden flex items-center justify-center px-4 py-10 bg-[#050b18]">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#0a2a5e] to-[#0077cc]">
       <style>{`@keyframes beat{to{stroke-dashoffset:-1000}}@media (prefers-reduced-motion:reduce){.ecg{animation:none!important}}`}</style>
-      <svg className="absolute inset-x-0 top-1/2 -translate-y-1/2 w-full h-64" viewBox="0 0 800 200" preserveAspectRatio="none" aria-hidden="true">
-        <path className="ecg" d="M0 100H180L200 70L220 130L245 20L270 180L290 100H520L540 75L560 125L585 30L610 170L630 100H800" fill="none" stroke="#22d3ee" strokeWidth="2" pathLength="1000" strokeDasharray="300 700" style={{ animation: "beat 3s linear infinite", filter: "drop-shadow(0 0 8px #22d3ee)" }} />
-      </svg>
-      <div className="relative w-full max-w-sm rounded-3xl border border-white/15 bg-white/5 backdrop-blur-md p-7 shadow-2xl">
-          <div className="text-center mb-6">
-            <Activity size={32} className="mx-auto text-cyan-400 animate-pulse" />
-            <h1 className="text-3xl font-bold tracking-widest text-white mt-2">VYDHYA</h1>
-            <p className="text-cyan-300 text-xs">connects you</p>
-          </div>
-          <GoogleButton />
-          <p className="text-center text-xs text-gray-400 mb-4">Invited members use Google · admin signs in below</p>
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {/* General error */}
-            {errors.general && (
-              <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-red-700 dark:text-red-400 text-sm">
-                {errors.general}
-              </div>
-            )}
-
-            {/* Email */}
-            <div>
-              <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wide">
-                Email address
-              </label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@vydhya.com"
-                className={`input-field ${errors.email ? "border-danger focus:ring-danger" : ""}`}
-              />
-              {errors.email && (
-                <p className="text-danger text-xs mt-1">{errors.email}</p>
-              )}
+      <div className="w-full max-w-3xl grid md:grid-cols-2 rounded-3xl overflow-hidden shadow-2xl bg-white">
+        <div className="relative overflow-hidden hidden md:flex flex-col justify-center p-10 text-white bg-gradient-to-br from-[#0f4c81] to-[#0a8cf0]">
+          <div className="absolute -bottom-16 -left-10 w-48 h-48 rounded-full bg-white/10" />
+          <div className="absolute -top-12 -right-12 w-40 h-40 rounded-full bg-white/10" />
+          <Activity size={36} />
+          <h1 className="text-4xl font-bold tracking-widest mt-4">VYDHYA</h1>
+          <p className="text-white/80 mt-1">Care that stays connected</p>
+          <svg className="w-full h-24 mt-6" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
+            <path className="ecg" d="M0 50H120L135 30L150 70L170 5L195 95L215 50H400" fill="none" stroke="#a5f3fc" strokeWidth="2.5" pathLength="1000" strokeDasharray="400 600" style={{ animation: "beat 3s linear infinite" }} />
+          </svg>
+        </div>
+        <div className="p-8 md:p-10">
+          <h2 className="text-3xl font-bold text-gray-900 mb-6">Sign in</h2>
+          <form onSubmit={handleSubmit} noValidate className="space-y-3">
+            {errors.general && <p className="text-sm text-red-600">{errors.general}</p>}
+            <input type="email" aria-label="Email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full h-12 px-4 rounded-xl bg-gray-100 text-gray-900" />
+            {errors.email && <p className="text-xs text-red-600">{errors.email}</p>}
+            <div className="relative">
+              <input type={showPassword ? "text" : "password"} aria-label="Password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full h-12 pl-4 pr-12 rounded-xl bg-gray-100 text-gray-900" />
+              <button type="button" aria-label="Show password" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-4 text-gray-500">
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
             </div>
-
-            {/* Password */}
-            <div>
-              <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wide">
-                Password
-              </label>
-              <div className="relative">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className={`input-field pr-10 ${errors.password ? "border-danger focus:ring-danger" : ""}`}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                >
-                  {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
-                </button>
-              </div>
-              {errors.password && (
-                <p className="text-danger text-xs mt-1">{errors.password}</p>
-              )}
-            </div>
-
-            {/* Submit */}
-            <button
-              type="submit"
-              disabled={loading}
-              className="btn-primary w-full h-10 mt-2"
-            >
-              {loading ? "Signing in..." : "Sign in to Dashboard"}
+            {errors.password && <p className="text-xs text-red-600">{errors.password}</p>}
+            <button type="button" className="text-xs text-blue-700" onClick={() => { sessionStorage.setItem("vydhya_reset", "1"); toast("Continue with Google below, then set a new password."); }}>
+              Forgot password?
+            </button>
+            <button type="submit" disabled={loading} className="w-full h-12 rounded-xl bg-[#0f4c81] text-white font-semibold disabled:opacity-60">
+              {loading ? "Signing in..." : "Sign in"}
             </button>
           </form>
-
-          <div className="flex items-center gap-3 my-4">
-            <div className="flex-1 h-px bg-gray-200 dark:bg-gray-700" />
-            <span className="text-xs text-gray-400">or</span>
-            <div className="flex-1 h-px bg-gray-200 dark:bg-gray-700" />
-          </div>
-          <button
-            type="button"
-            onClick={handleGuest}
-            disabled={loading}
-            className="w-full h-10 rounded-lg border border-gray-200 dark:border-gray-700 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors disabled:opacity-50"
-          >
-            Continue as Guest (view only)
-          </button>
-
-          <ContactCard />
-
-          <p className="text-center text-xs text-gray-400 mt-6">
-            Demo project · all patient and doctor data is fictional
-          </p>
+          <p className="text-center text-xs text-gray-400 my-4">or</p>
+          <GoogleButton />
+          <button type="button" onClick={handleGuest} disabled={loading} className="block mx-auto text-xs text-gray-500 underline">View demo as guest</button>
+        </div>
       </div>
     </div>
   );

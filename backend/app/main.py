@@ -64,3 +64,4 @@ def health():
 
 from app.routes import workspaces  # noqa: E402
 app.include_router(workspaces.router)
+app.include_router(workspaces.spaces)
