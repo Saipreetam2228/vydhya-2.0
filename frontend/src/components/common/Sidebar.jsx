@@ -114,14 +114,14 @@ export default function Sidebar() {
       <div className="px-3 py-4 border-t border-white/10">
         <div className="flex items-center gap-3 px-2 mb-3">
           <div className="w-7 h-7 rounded-full bg-primary flex items-center justify-center text-white text-xs font-semibold">
-            {user?.name?.charAt(0) || "A"}
+            {(user?.account || user?.name)?.charAt(0) || "A"}
           </div>
           <div className="overflow-hidden">
             <p className="text-white text-xs font-medium truncate">
-              {user?.name || "Admin"}
+              {user?.account || user?.name || "Admin"}
             </p>
             <p className="text-white/40 text-[10px] truncate">
-              {isAdmin ? user?.email || "Admin" : user?.role === "user" ? user.name : "Guest · view only"}
+              {isAdmin || user?.role === "user" ? user?.email : "Guest · view only"}
             </p>
           </div>
         </div>

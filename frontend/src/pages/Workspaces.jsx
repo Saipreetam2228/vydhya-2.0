@@ -17,7 +17,7 @@ function Mine() {
   const { login } = useAuth();
   const [list, setList] = useState([]);
   const [name, setName] = useState("");
-  const [source, setSource] = useState("copy");
+  const [source, setSource] = useState("sample");
   const load = () => api.get("/spaces/").then((r) => setList(r.data));
   useEffect(() => {
     load();
@@ -32,6 +32,15 @@ function Mine() {
       link.click();
       URL.revokeObjectURL(link.href);
     });
+  const remove = async (w) => {
+    if (!w.active) return run(api.post(`/spaces/${w.id}/trash`));
+    // the live one: move to the main workspace first, then send it to Trash
+    const main = list.find((x) => !x.parent);
+    const { data } = await api.post(`/spaces/${main.id}/switch`);
+    login(data.user, data.access_token);
+    await api.post(`/spaces/${w.id}/trash`);
+    window.location.reload();
+  };
   const create = (e) => {
     e.preventDefault();
     run(api.post("/spaces/", { name, source }), (r) =>
@@ -46,20 +55,23 @@ function Mine() {
         <input required className="input-field flex-1" placeholder="Name, e.g. data1" value={name} onChange={(e) => setName(e.target.value)} />
         <select className="input-field w-auto" value={source} onChange={(e) => setSource(e.target.value)}>
           <option value="empty">Start empty</option>
-          <option value="copy">Make a copy of current data</option>
+          <option value="sample">Copy of VYDHYA data</option>
+          <option value="copy">Copy of my live data</option>
         </select>
         <button className="btn-primary px-4 h-10">Create new</button>
       </form>
       <button className="text-sm underline" onClick={() => download()}>Download all (ZIP)</button>
       {list.filter((w) => !w.deleted).map((w) => (
         <div key={w.id} className="flex justify-between gap-3 p-4 rounded-xl border border-gray-200 dark:border-gray-700">
-          <p>{w.name} {w.active && "· current"}</p>
+          <p>{w.name}</p>
           <div className="flex gap-3 text-sm">
             <button onClick={() => download(w)}>Download</button>
-            {!w.active && <button onClick={() => run(api.post(`/spaces/${w.id}/switch`), (r) => openSession(login, r.data))}>Open</button>}
-            {w.parent && !w.active && !w.deleted && (
-              <button className="text-danger" onClick={() => run(api.post(`/spaces/${w.id}/trash`))}>Delete</button>
+            {w.active ? (
+              <span className="text-green-500 font-semibold">● Live</span>
+            ) : (
+              <button onClick={() => run(api.post(`/spaces/${w.id}/switch`), (r) => openSession(login, r.data))}>Open</button>
             )}
+            {w.parent && <button className="text-danger" onClick={() => remove(w)}>Delete</button>}
           </div>
         </div>
       ))}

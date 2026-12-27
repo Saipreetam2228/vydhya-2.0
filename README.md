@@ -91,7 +91,7 @@ npm run dev
 
 Open http://localhost:5173.
 
-> `seed.py` creates `admin@vydhya.com` with the password `Admin@123`.
+> `seed.py` creates `admin@vydhya.com` with a starter password that you must change after the first login.
 > **Change it straight away** in Settings → Change Password, and never keep the default on a public site.
 
 ---

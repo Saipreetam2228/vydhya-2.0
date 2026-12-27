@@ -128,7 +128,7 @@ def new_space(data: NewSpace, ctx=Depends(mine)):
     db.add(w)
     db.flush()
     if data.source != "empty":
-        copy_data(db, current.id, w.id)
+        copy_data(db, None if data.source == "sample" else current.id, w.id)
     db.commit()
     return out(w)
 
@@ -175,7 +175,7 @@ def act(space_id: int, action: str, ctx=Depends(mine)):
         raise HTTPException(404, "Workspace not found")
     if action == "switch" and not w.deleted:
         result = session_for(w, "user")
-        result["user"].update(name=rows[min(rows)].name, email=rows[min(rows)].email)
+        result["user"].update(account=rows[min(rows)].name, email=rows[min(rows)].email)
         return result
     if action == "trash" and w.parent_id and w.id != current.id:
         w.deleted = True
