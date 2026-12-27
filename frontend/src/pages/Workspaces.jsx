@@ -17,42 +17,46 @@ function Mine() {
   const { login } = useAuth();
   const [list, setList] = useState([]);
   const [name, setName] = useState("");
-  const [source, setSource] = useState("empty");
+  const [source, setSource] = useState("copy");
   const load = () => api.get("/spaces/").then((r) => setList(r.data));
   useEffect(() => {
     load();
   }, []);
   const run = (request, then = load) =>
-    request.then(then).catch((e) => toast.error(e.response?.data?.detail || "Something went wrong"));
+    request.then(then).catch((e) => toast.error(e.response?.data?.detail || `Failed (${e.response?.status || "no connection"})`));
+  const download = (w) =>
+    run(api.get("/spaces/export", { params: { space_id: w?.id }, responseType: "blob" }), (r) => {
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(r.data);
+      link.download = `vydhya-${w?.name || "all"}.zip`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+    });
   const create = (e) => {
     e.preventDefault();
-    run(api.post("/spaces/", { name, source }), () => {
-      setName("");
-      load();
-    });
+    run(api.post("/spaces/", { name, source }), (r) =>
+      run(api.post(`/spaces/${r.data.id}/switch`), (s) => openSession(login, s.data)),
+    );
   };
   return (
     <div className="p-6 max-w-2xl space-y-4 text-gray-900 dark:text-white">
       <h2 className="text-xl font-semibold">My workspaces</h2>
-      <p className="text-xs text-gray-500">The VYDHYA admin can view your workspaces. Use fictional data only.</p>
+      <p className="text-xs text-gray-500">Demo project: use fictional data only.</p>
       <form onSubmit={create} className="flex flex-wrap gap-2">
         <input required className="input-field flex-1" placeholder="Name, e.g. data1" value={name} onChange={(e) => setName(e.target.value)} />
         <select className="input-field w-auto" value={source} onChange={(e) => setSource(e.target.value)}>
           <option value="empty">Start empty</option>
-          <option value="sample">Sample data</option>
-          <option value="copy">Copy of current</option>
+          <option value="copy">Make a copy of current data</option>
         </select>
         <button className="btn-primary px-4 h-10">Create new</button>
       </form>
-      {list.map((w) => (
+      <button className="text-sm underline" onClick={() => download()}>Download all (ZIP)</button>
+      {list.filter((w) => !w.deleted).map((w) => (
         <div key={w.id} className="flex justify-between gap-3 p-4 rounded-xl border border-gray-200 dark:border-gray-700">
-          <p>{w.name} {w.active && "· current"} {w.deleted && "· in Trash"}</p>
+          <p>{w.name} {w.active && "· current"}</p>
           <div className="flex gap-3 text-sm">
-            {w.deleted ? (
-              <button onClick={() => run(api.post(`/spaces/${w.id}/restore`))}>Restore</button>
-            ) : (
-              !w.active && <button onClick={() => run(api.post(`/spaces/${w.id}/switch`), (r) => openSession(login, r.data))}>Open</button>
-            )}
+            <button onClick={() => download(w)}>Download</button>
+            {!w.active && <button onClick={() => run(api.post(`/spaces/${w.id}/switch`), (r) => openSession(login, r.data))}>Open</button>}
             {w.parent && !w.active && !w.deleted && (
               <button className="text-danger" onClick={() => run(api.post(`/spaces/${w.id}/trash`))}>Delete</button>
             )}
@@ -63,13 +67,33 @@ function Mine() {
   );
 }
 
-function Admin() {
-  const { isAdmin, user, token, login } = useAuth();
-  const view = async (w) => {
-    const { data } = await api.post(`/workspaces/${w.id}/view`);
-    localStorage.setItem("vydhya_admin", JSON.stringify({ user, token }));
-    openSession(login, data);
+export function Trash() {
+  const [list, setList] = useState([]);
+  const load = () => api.get("/spaces/").then((r) => setList(r.data.filter((w) => w.deleted)));
+  useEffect(() => {
+    load();
+  }, []);
+  const empty = () => {
+    // eslint-disable-next-line no-alert
+    if (window.confirm("Permanently delete everything in Trash?")) api.delete("/spaces/trash").then(load);
   };
+  return (
+    <div className="p-6 max-w-2xl space-y-4 text-gray-900 dark:text-white">
+      <h2 className="text-xl font-semibold">Trash</h2>
+      {list.length === 0 && <p className="text-sm text-gray-500">Trash is empty.</p>}
+      {list.map((w) => (
+        <div key={w.id} className="flex justify-between p-4 rounded-xl border border-gray-200 dark:border-gray-700">
+          <p>{w.name}</p>
+          <button className="text-sm" onClick={() => api.post(`/spaces/${w.id}/restore`).then(load)}>Restore</button>
+        </div>
+      ))}
+      {list.length > 0 && <button className="text-danger text-sm" onClick={empty}>Empty Trash</button>}
+    </div>
+  );
+}
+
+function Admin() {
+  const { isAdmin } = useAuth();
   const [list, setList] = useState([]);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -112,8 +136,8 @@ function Admin() {
       {list.map((w) => (
         <div key={w.id} className="flex items-center justify-between gap-3 p-4 rounded-xl border border-gray-200 dark:border-gray-700">
           <div>
-            <p className="font-medium">{w.name} {w.new && <span className="text-xs text-cyan-500">New: created by {w.email}</span>}</p>
-            <p className="text-xs text-gray-500">{w.email} · {w.deleted ? "In Trash" : w.parent ? "Extra workspace" : w.joined ? "Joined" : "Invited"}</p>
+            <p className="font-medium">{w.name}</p>
+            <p className="text-xs text-gray-500">{w.email} · {w.joined ? "Joined" : "Invited"}</p>
           </div>
           <button
             onClick={() => {
@@ -124,7 +148,6 @@ function Admin() {
           >
             Copy invite
           </button>
-          {!w.deleted && <button onClick={() => view(w)} className="ml-auto text-sm">View</button>}
           <button onClick={() => remove(w)} className="text-danger text-sm">Delete</button>
         </div>
       ))}

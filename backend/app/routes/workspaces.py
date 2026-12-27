@@ -1,3 +1,8 @@
+import csv
+import io
+import re
+import zipfile
+from fastapi import Response
 from uuid import uuid4
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
@@ -21,21 +26,7 @@ def out(w):
 
 @router.get("/")
 def list_workspaces(db: Session = Depends(get_db)):
-    rows = db.query(AppUser).order_by(AppUser.id).all()
-    emails = {w.id: w.email for w in rows}
-    result = [{**out(w), "email": emails[w.parent_id or w.id]} for w in rows]
-    for w in rows:
-        w.seen = True
-    db.commit()
-    return result
-
-
-@router.post("/{workspace_id}/view")
-def view(workspace_id: int, db: Session = Depends(get_db)):
-    w = db.get(AppUser, workspace_id)
-    if not w or w.deleted:
-        raise HTTPException(404, "Workspace not found")
-    return session_for(w, "viewer")
+    return [out(x) for x in db.query(AppUser).filter(AppUser.parent_id.is_(None)).order_by(AppUser.id)]
 
 
 @router.post("/", status_code=201)
@@ -137,9 +128,43 @@ def new_space(data: NewSpace, ctx=Depends(mine)):
     db.add(w)
     db.flush()
     if data.source != "empty":
-        copy_data(db, current.id if data.source == "copy" else None, w.id)
+        copy_data(db, current.id, w.id)
     db.commit()
     return out(w)
+
+
+@spaces.get("/export")
+def export(space_id: int | None = None, ctx=Depends(mine)):
+    db, _, rows = ctx
+    if space_id is not None and space_id not in rows:
+        raise HTTPException(404, "Workspace not found")
+    chosen = [rows[space_id]] if space_id else [w for w in rows.values() if not w.deleted]
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        for w in chosen:
+            folder = f"{re.sub(r'[^A-Za-z0-9_-]+', '-', w.name)}-{w.id}"
+            for model in SCOPED:
+                columns = [c.name for c in model.__table__.columns if c.name not in ("id", "owner_id")]
+                text = io.StringIO()
+                writer = csv.writer(text)
+                writer.writerow(columns)
+                for row in db.query(model).execution_options(skip_scope=True).filter(model.owner_id == w.id):
+                    values = [getattr(row, c) for c in columns]
+                    # stop spreadsheet apps from running typed text as a formula
+                    writer.writerow(["'" + v if isinstance(v, str) and v[:1] in "=+-@" else v for v in values])
+                archive.writestr(f"{folder}/{model.__tablename__}.csv", text.getvalue())
+    return Response(buffer.getvalue(), media_type="application/zip")
+
+
+@spaces.delete("/trash")
+def empty_trash(ctx=Depends(mine)):
+    db, _, rows = ctx
+    for w in [w for w in rows.values() if w.deleted and w.parent_id]:
+        for model in (SCOPED[2], SCOPED[0], SCOPED[1]):
+            db.query(model).execution_options(skip_scope=True).filter(model.owner_id == w.id).delete()
+        db.delete(w)
+    db.commit()
+    return {"emptied": True}
 
 
 @spaces.post("/{space_id}/{action}")
@@ -150,7 +175,7 @@ def act(space_id: int, action: str, ctx=Depends(mine)):
         raise HTTPException(404, "Workspace not found")
     if action == "switch" and not w.deleted:
         result = session_for(w, "user")
-        result["user"]["email"] = rows[min(rows)].email
+        result["user"].update(name=rows[min(rows)].name, email=rows[min(rows)].email)
         return result
     if action == "trash" and w.parent_id and w.id != current.id:
         w.deleted = True

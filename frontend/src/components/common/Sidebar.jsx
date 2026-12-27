@@ -12,6 +12,7 @@ import {
   Inbox,
   Building2,
   KeyRound,
+  Trash2,
 } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import { contactService } from "../../services/contactService";
@@ -60,7 +61,7 @@ export default function Sidebar() {
     };
   }, [isAdmin, location.pathname]);
 
-  const system = isAdmin ? [...systemItems, ...adminSystemItems] : user?.role === "user" ? [...systemItems, { label: "My workspaces", path: "/workspaces", icon: Building2 }, { label: "My password", path: "/password", icon: KeyRound }] : systemItems;
+  const system = isAdmin ? [...systemItems, ...adminSystemItems] : user?.role === "user" ? [...systemItems, { label: "My workspaces", path: "/workspaces", icon: Building2 }, { label: "Trash", path: "/trash", icon: Trash2 }, { label: "My password", path: "/password", icon: KeyRound }] : systemItems;
 
   const handleLogout = () => {
     logout();
