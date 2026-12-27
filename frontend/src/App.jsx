@@ -10,6 +10,7 @@ import Appointments from "./pages/Appointments";
 import Settings from "./pages/Settings";
 import Contact from "./pages/Contact";
 import Messages from "./pages/Messages";
+import Workspaces from "./pages/Workspaces";
 
 // Layout
 import Sidebar from "./components/common/Sidebar";
@@ -101,6 +102,7 @@ export default function App() {
           </ProtectedRoute>
         }
       />
+      <Route path="/workspaces" element={<ProtectedRoute><AppLayout><Workspaces /></AppLayout></ProtectedRoute>} />
       <Route
         path="/settings"
         element={

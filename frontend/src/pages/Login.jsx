@@ -4,6 +4,7 @@ import { Activity, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import authService from "../services/authService";
 import toast from "react-hot-toast";
+import GoogleButton from "../components/common/GoogleButton";
 import ContactCard from "../components/common/ContactCard";
 
 export default function Login() {
@@ -69,67 +70,19 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex">
-      {/* Left panel — brand */}
-      <div className="hidden lg:flex w-5/12 bg-[#0F4C81] flex-col justify-center px-12">
-        <div className="flex items-center gap-3 mb-8">
-          <div className="w-10 h-10 bg-white/15 rounded-xl flex items-center justify-center">
-            <Activity size={20} className="text-white" />
+    <div className="dark min-h-screen relative overflow-hidden flex items-center justify-center px-4 py-10 bg-[#050b18]">
+      <style>{`@keyframes beat{to{stroke-dashoffset:-1000}}@media (prefers-reduced-motion:reduce){.ecg{animation:none!important}}`}</style>
+      <svg className="absolute inset-x-0 top-1/2 -translate-y-1/2 w-full h-64" viewBox="0 0 800 200" preserveAspectRatio="none" aria-hidden="true">
+        <path className="ecg" d="M0 100H180L200 70L220 130L245 20L270 180L290 100H520L540 75L560 125L585 30L610 170L630 100H800" fill="none" stroke="#22d3ee" strokeWidth="2" pathLength="1000" strokeDasharray="300 700" style={{ animation: "beat 3s linear infinite", filter: "drop-shadow(0 0 8px #22d3ee)" }} />
+      </svg>
+      <div className="relative w-full max-w-sm rounded-3xl border border-white/15 bg-white/5 backdrop-blur-md p-7 shadow-2xl">
+          <div className="text-center mb-6">
+            <Activity size={32} className="mx-auto text-cyan-400 animate-pulse" />
+            <h1 className="text-3xl font-bold tracking-widest text-white mt-2">VYDHYA</h1>
+            <p className="text-cyan-300 text-xs">connects you</p>
           </div>
-          <div>
-            <h1 className="text-white text-2xl font-semibold tracking-tight">
-              VYDHYA
-            </h1>
-            <p className="text-secondary text-xs">connects you</p>
-          </div>
-        </div>
-
-        <h2 className="text-white text-3xl font-light leading-snug mb-4">
-          Modern Healthcare
-          <br />
-          <span className="font-semibold">Management</span>
-        </h2>
-        <p className="text-white/60 text-sm leading-relaxed mb-10">
-          A complete hospital management system for managing patients, doctors,
-          and appointments in one place.
-        </p>
-
-        {/* Feature list */}
-        <div className="space-y-3">
-          {[
-            "Patient & doctor records",
-            "Appointment scheduling",
-            "Live dashboard analytics",
-            "Secure admin access",
-          ].map((item) => (
-            <div key={item} className="flex items-center gap-3">
-              <div className="w-1.5 h-1.5 bg-accent rounded-full" />
-              <span className="text-white/70 text-sm">{item}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Right panel — form */}
-      <div className="flex-1 flex items-center justify-center px-6 bg-background-light dark:bg-background-dark">
-        <div className="w-full max-w-sm">
-          {/* Mobile logo */}
-          <div className="flex items-center gap-2 mb-8 lg:hidden">
-            <Activity size={20} className="text-primary" />
-            <span className="text-primary font-semibold text-lg">VYDHYA</span>
-          </div>
-
-          <div className="mb-8">
-            <span className="inline-block bg-blue-50 dark:bg-blue-900/20 text-secondary text-xs font-medium px-3 py-1 rounded-full mb-3">
-              VYDHYA 2.0
-            </span>
-            <h2 className="text-2xl font-semibold text-gray-900 dark:text-white">
-              Welcome back
-            </h2>
-            <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">
-              Sign in to your HMS dashboard
-            </p>
-          </div>
+          <GoogleButton />
+          <p className="text-center text-xs text-gray-400 mb-4">Invited members use Google · admin signs in below</p>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* General error */}
@@ -211,7 +164,6 @@ export default function Login() {
           <p className="text-center text-xs text-gray-400 mt-6">
             Demo project · all patient and doctor data is fictional
           </p>
-        </div>
       </div>
     </div>
   );

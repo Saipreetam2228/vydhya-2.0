@@ -273,7 +273,7 @@ function AppointmentForm({ initial, onSubmit, onCancel, patients, doctors }) {
 }
 
 export default function Appointments() {
-  const { isAdmin } = useAuth();
+  const { canWrite: isAdmin } = useAuth();
   const ITEMS_PER_PAGE = getRowsPerPage();
   const [appointments, setAppointments] = useState([]);
   const [patients, setPatients] = useState([]);

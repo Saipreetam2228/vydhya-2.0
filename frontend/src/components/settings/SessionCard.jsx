@@ -44,7 +44,7 @@ export default function SessionCard() {
                   : "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400"
               }`}
             >
-              {isAdmin ? "Admin · full access" : "Guest · view only"}
+              {isAdmin ? "Admin · full access" : user?.role === "user" ? "Workspace member" : "Guest · view only"}
             </span>
           </div>
           <div>

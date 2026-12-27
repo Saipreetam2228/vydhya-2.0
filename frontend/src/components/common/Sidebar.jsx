@@ -29,6 +29,7 @@ const systemItems = [
 ];
 const adminSystemItems = [
   { label: "Messages", path: "/messages", icon: Inbox, badge: true },
+  { label: "Workspaces", path: "/workspaces", icon: Inbox },
 ];
 
 const linkClass = ({ isActive }) =>
@@ -117,7 +118,7 @@ export default function Sidebar() {
               {user?.name || "Admin"}
             </p>
             <p className="text-white/40 text-[10px] truncate">
-              {isAdmin ? user?.email || "Admin" : "Guest · view only"}
+              {isAdmin ? user?.email || "Admin" : user?.role === "user" ? user.name : "Guest · view only"}
             </p>
           </div>
         </div>

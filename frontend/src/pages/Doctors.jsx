@@ -52,7 +52,7 @@ function StatStrip({ label, value, color }) {
 }
 
 export default function Doctors() {
-  const { isAdmin } = useAuth();
+  const { canWrite: isAdmin } = useAuth();
   const ITEMS_PER_PAGE = getRowsPerPage();
   const [doctors, setDoctors] = useState([]);
   // eslint-disable-next-line no-unused-vars

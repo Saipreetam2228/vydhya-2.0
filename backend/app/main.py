@@ -60,3 +60,7 @@ def health():
     except Exception:
         raise HTTPException(status_code=503, detail="Database unreachable")
     return {"status": "ok"}
+
+
+from app.routes import workspaces  # noqa: E402
+app.include_router(workspaces.router)

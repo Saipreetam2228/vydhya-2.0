@@ -48,7 +48,7 @@ function fromApiResponse(patient) {
 }
 
 export default function Patients() {
-  const { isAdmin } = useAuth();
+  const { canWrite: isAdmin } = useAuth();
   const ITEMS_PER_PAGE = getRowsPerPage();
   const [patients, setPatients] = useState([]);
   const [loading, setLoading] = useState(true);

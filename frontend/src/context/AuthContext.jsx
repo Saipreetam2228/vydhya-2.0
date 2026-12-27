@@ -33,10 +33,11 @@ export function AuthProvider({ children }) {
 
   const isAuthenticated = !!token;
   const isAdmin = user?.role === "admin";
+  const canWrite = isAdmin || user?.role === "user";
 
   return (
     <AuthContext.Provider
-      value={{ user, token, login, logout, isAuthenticated, isAdmin }}
+      value={{ user, token, login, logout, isAuthenticated, isAdmin, canWrite }}
     >
       {children}
     </AuthContext.Provider>

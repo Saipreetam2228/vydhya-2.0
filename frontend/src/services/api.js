@@ -27,7 +27,7 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 403) {
+    if (error.response?.status === 403 && !error.config.url.includes("/auth/")) {
       toast.error("View-only account: only the admin can make changes.");
     }
     if (error.response?.status === 401) {

@@ -7,6 +7,7 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.database import get_db
+from app.models.user import AppUser
 from app.core import scope  # noqa: F401  (turns on workspace privacy)
 
 
@@ -66,6 +67,8 @@ def get_current_user(
     Extracts and validates the JWT token from the Authorization header.
     """
     user = decode_token(credentials.credentials)
+    if user.get("role") == "user" and not db.query(AppUser.id).filter(AppUser.id == int(user["sub"])).first():
+        raise HTTPException(status_code=401, detail="This workspace was removed")
     db.info["owner"] = int(user["sub"]) if user.get("role") == "user" else None
     return user
 

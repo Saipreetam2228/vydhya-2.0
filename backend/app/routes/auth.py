@@ -48,6 +48,11 @@ def login(request: LoginRequest, db: Session = Depends(get_db)):
     )
 
 
+@router.get("/google/config")
+def google_config():
+    return {"client_id": os.getenv("GOOGLE_CLIENT_ID", "").strip()}
+
+
 @router.post("/google", response_model=TokenResponse)
 def google_login(request: GoogleLoginRequest, db: Session = Depends(get_db)):
     """Verify Google's sign-in token and open the person's private workspace."""
@@ -63,16 +68,13 @@ def google_login(request: GoogleLoginRequest, db: Session = Depends(get_db)):
     if not info.get("email_verified"):
         raise HTTPException(status_code=401, detail="Google email is not verified")
 
-    user = db.query(AppUser).filter(AppUser.google_sub == info["sub"]).first()
-    if not user:
-        user = AppUser(
-            google_sub=info["sub"],
-            email=info["email"],
-            name=info.get("name", info["email"])[:100],
-        )
-        db.add(user)
+    email = info["email"].lower()
+    user = db.query(AppUser).filter(AppUser.email == email).first()
+    if not user or user.google_sub not in (info["sub"], "pending:" + email):
+        raise HTTPException(status_code=403, detail="You have not been invited yet")
+    if user.google_sub != info["sub"]:
+        user.google_sub = info["sub"]
         db.commit()
-        db.refresh(user)
 
     token = create_access_token(
         data={"sub": str(user.id), "email": user.email, "role": "user"}
